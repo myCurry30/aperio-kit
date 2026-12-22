@@ -271,10 +271,10 @@ a:hover { text-decoration: underline; text-underline-offset: 2px; }
   flex-basis: var(--side-collapsed);
 }
 
-/* 侧栏边缘的折叠按钮：位于侧栏与内容面交界处 */
+/* 侧栏收放按钮：展开态位于侧栏右上角（与分组标题同行，不越过内容面边界）；收起态水平居中于图标列上方 */
 .side-toggle {
   position: absolute;
-  right: -12px;
+  right: 8px;
   top: 8px;
   z-index: 6;
   width: 24px; height: 24px;
@@ -288,6 +288,7 @@ a:hover { text-decoration: underline; text-underline-offset: 2px; }
   transition: opacity var(--dur-1) var(--ease), color var(--dur-1) var(--ease), background var(--dur-1) var(--ease);
 }
 .side-toggle svg { width: 14px; height: 14px; }
+.sidebar.collapsed .side-toggle { right: auto; left: 50%; transform: translateX(-50%); }
 .side-toggle:hover { color: var(--ot-text-strong); background: var(--ot-pop); }
 .sidebar:hover .side-toggle, .side-toggle:focus-visible, .sidebar.collapsed .side-toggle { opacity: 1; }
 
@@ -333,7 +334,7 @@ a:hover { text-decoration: underline; text-underline-offset: 2px; }
   opacity: 1;
   transition: opacity var(--dur-1) ease;
 }
-.sidebar.collapsed .side-label { opacity: 0; visibility: hidden; pointer-events: none; }
+.sidebar.collapsed .side-label { flex: 0 0 0; width: 0; min-width: 0; opacity: 0; visibility: hidden; pointer-events: none; }
 .side-item .badge {
   margin-left: auto; font-size: 12px; color: var(--ot-faint);
   background: transparent; padding: 0; border-radius: 0;
@@ -342,7 +343,7 @@ a:hover { text-decoration: underline; text-underline-offset: 2px; }
   transition: opacity var(--dur-1) ease;
 }
 .side-item.active .badge { color: var(--ot-accent-text); }
-.sidebar.collapsed .side-item { justify-content: center; padding: 0; margin: 0 8px; width: calc(100% - 16px); }
+.sidebar.collapsed .side-item { justify-content: center; gap: 0; padding: 0; margin: 0 8px; width: calc(100% - 16px); }
 .sidebar.collapsed .side-item .ico { flex: 0 0 16px; }
 .sidebar.collapsed .side-item .badge { display: none; }
 
@@ -400,9 +401,9 @@ a:hover { text-decoration: underline; text-underline-offset: 2px; }
   padding: 2px 4px; height: 24px; overflow: hidden; white-space: nowrap;
 }
 .side-foot-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; opacity: 1; transition: opacity var(--dur-1) ease; }
-.sidebar.collapsed .side-foot-text { opacity: 0; visibility: hidden; pointer-events: none; }
+.sidebar.collapsed .side-foot-text { flex: 0 0 0; width: 0; min-width: 0; opacity: 0; visibility: hidden; pointer-events: none; }
 .sidebar.collapsed .side-foot { margin: 0 8px; }
-.sidebar.collapsed .side-status { justify-content: center; padding: 2px 0; }
+.sidebar.collapsed .side-status { justify-content: center; gap: 0; padding: 2px 0; }
 .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--ot-faint); flex: 0 0 6px; }
 .dot.ok { background: var(--ot-accent); }
 .dot.err { background: var(--ot-danger); }
