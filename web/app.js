@@ -87,25 +87,23 @@
 
   let currentTool = "overview";
 
-  // ---------------- 侧栏折叠（默认折叠为图标，悬停展开到全宽） ----------------
-  let sidePinned = false;
+  // ---------------- 侧栏折叠（点击边缘按钮在图标栏与完整导航间切换，状态持久化） ----------------
   const sidebar = $("sidebar");
 
+  function setSidebarCollapsed(collapsed) {
+    sidebar.classList.toggle("collapsed", collapsed);
+    const btn = $("btnSidebar");
+    if (btn) {
+      btn.title = collapsed ? "展开侧栏" : "折叠侧栏";
+      btn.setAttribute("aria-label", collapsed ? "展开侧栏" : "折叠侧栏");
+    }
+    S.write("sidebar_collapsed", collapsed ? "1" : "0");
+  }
+
   function bindSidebar() {
-    sidebar.addEventListener("mouseenter", () => {
-      sidebar.classList.remove("collapsed");
-    });
-    sidebar.addEventListener("mouseleave", () => {
-      if (!sidePinned) sidebar.classList.add("collapsed");
-    });
+    setSidebarCollapsed(S.read("sidebar_collapsed", "0") === "1");
     $("btnSidebar").addEventListener("click", () => {
-      sidePinned = !sidePinned;
-      const btn = $("btnSidebar");
-      btn.classList.toggle("active", sidePinned);
-      btn.title = sidePinned ? "取消固定侧栏展开" : "固定/取消固定侧栏展开";
-      btn.setAttribute("aria-label", sidePinned ? "取消固定侧栏" : "固定侧栏");
-      if (sidePinned) sidebar.classList.remove("collapsed");
-      else sidebar.classList.add("collapsed");
+      setSidebarCollapsed(!sidebar.classList.contains("collapsed"));
     });
   }
 
@@ -116,6 +114,21 @@
       sub = "轻量个人小工具箱 · " + (D.mode() === "server" ? "数据存放在服务器" : "数据保存在本机");
     }
     $("pageSub").textContent = sub;
+    updatePageMeta();
+  }
+
+  // 页头副标题：总览显示今日日期 + 待办/便签概览，其余页面显示所属分类
+  function updatePageMeta() {
+    const el = $("pageMeta");
+    if (!el) return;
+    if (currentTool !== "overview") {
+      el.textContent = "工具";
+      return;
+    }
+    const now = new Date();
+    const week = ["周日", "周一", "周二", "周三", "周四", "周五", "周六"][now.getDay()];
+    const open = D.tasks().filter((t) => !t.done).length;
+    el.textContent = (now.getMonth() + 1) + "月" + now.getDate() + "日 " + week + " · " + open + " 项未完成待办 · " + D.notes().length + " 条便签";
   }
 
   function showTool(id) {
@@ -123,6 +136,13 @@
     currentTool = id;
     document.querySelectorAll(".side-item").forEach((b) => b.classList.toggle("active", b.dataset.tool === id));
     document.querySelectorAll(".page").forEach((p) => p.classList.toggle("hidden", p.id !== "page-" + id));
+    const head = $("pageHead");
+    if (head) {
+      head.classList.toggle("day", id === "overview");
+      head.classList.toggle("tool", id !== "overview");
+    }
+    document.querySelectorAll(".side-item.active").forEach((b) => b.setAttribute("aria-current", "page"));
+    document.querySelectorAll(".side-item:not(.active)").forEach((b) => b.removeAttribute("aria-current"));
     $("pageTitle").textContent = PAGE_META[id].title;
     updatePageSub();
     $("pages").scrollTop = 0;
@@ -299,7 +319,7 @@
       const empty = document.createElement("div");
       empty.className = "panel";
       empty.style.textAlign = "center";
-      empty.style.color = "var(--text-2)";
+      empty.style.color = "var(--ot-muted)";
       empty.style.fontSize = "12.5px";
       empty.textContent = todoFilterMode === "open" ? "还没有未完成的待办，添加一条，或在上面把一段话交给 AI 整理。"
         : (todoFilterMode === "done" ? "还没有已完成的待办。" : "还没有待办，添加一条吧。");
@@ -423,7 +443,7 @@
     const box = $("notesList");
     box.innerHTML = "";
     if (!notes.length) {
-      box.innerHTML = '<div style="padding:12px;font-size:12px;color:var(--text-2)">暂无便签，点击右侧「新建便签」开始。</div>';
+    box.innerHTML = '<div style="padding:12px;font-size:12px;color:var(--ot-muted)">暂无便签，点击右侧「新建便签」开始。</div>';
       return;
     }
     notes.forEach((n) => {
@@ -461,7 +481,7 @@
     if (!notes.length) {
       activeNoteId = null;
       noteDirty = false;
-      $("notesList").innerHTML = '<div style="padding:12px;font-size:12px;color:var(--text-2)">暂无便签，点击右侧「新建便签」开始。</div>';
+    $("notesList").innerHTML = '<div style="padding:12px;font-size:12px;color:var(--ot-muted)">暂无便签，点击右侧「新建便签」开始。</div>';
       $("noteTitle").value = "";
       $("noteBody").value = "";
       $("noteMeta").textContent = "";
@@ -952,7 +972,7 @@
         box.appendChild(row);
       });
     } catch (e) {
-      box.innerHTML = '<div class="small" style="color:var(--err)">加载令牌失败：' + esc(e.message || e) + "</div>";
+    box.innerHTML = '<div class="small" style="color:var(--ot-danger)">加载令牌失败：' + esc(e.message || e) + "</div>";
     }
   }
 

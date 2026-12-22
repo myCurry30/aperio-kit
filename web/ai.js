@@ -37,7 +37,7 @@
   function setAiHint(text, err) {
     const el = $("aiHint");
     el.textContent = text || "";
-    el.style.color = err ? "var(--err)" : "";
+    el.style.color = err ? "var(--ot-danger)" : "";
   }
 
   function fillFolders() {
@@ -207,21 +207,18 @@
 
       const desc = document.createElement("textarea");
       desc.className = "s-desc";
-      desc.style.cssText = "width:100%;border:1px solid transparent;border-radius:5px;background:transparent;resize:vertical;min-height:26px;padding:2px 5px;font-family:inherit;outline:none";
       desc.value = d.description;
       desc.rows = d.description ? 2 : 1;
       desc.addEventListener("input", () => { d.description = desc.value; });
-      desc.addEventListener("focus", () => { desc.style.borderColor = "var(--line-strong)"; desc.style.background = "#fff"; });
-      desc.addEventListener("blur", () => { desc.style.borderColor = "transparent"; desc.style.background = "transparent"; });
       body.appendChild(desc);
 
       const meta = document.createElement("div");
       meta.className = "s-meta";
       const due = document.createElement("input");
       due.type = "text";
+      due.className = "s-due";
       due.placeholder = "截止（如 2026-12-25 或 2026-12-25 15:00）";
       due.value = d.due || "";
-      due.style.cssText = "border:1px solid var(--line-strong);border-radius:5px;padding:2px 6px;font-size:11px;background:#fff;outline:none;width:210px";
       due.addEventListener("input", () => { d.due = due.value; });
       meta.appendChild(due);
       if (d.after && d.after.length) {
@@ -432,7 +429,7 @@
     const el = $("aiCfgState");
     if (!el) return;
     el.textContent = text;
-    el.style.color = mode === "err" ? "var(--err)" : "";
+    el.style.color = mode === "err" ? "var(--ot-danger)" : "";
   }
 
   async function refreshSettings() {
@@ -672,12 +669,12 @@
           (it.prompt_tokens != null || it.completion_tokens != null ? " · 输入 " + (it.prompt_tokens || 0) + " / 输出 " + (it.completion_tokens || 0) : "") +
           (it.total_tokens != null ? " · 合计 " + it.total_tokens : "") +
           (it.latency_ms != null ? " · " + it.latency_ms + "ms" : "") + '</div>' +
-          (it.error ? '<div class="error" style="font-size:11px;color:var(--err);margin-top:2px">' + esc(it.error) + "</div>" : "") +
+          (it.error ? '<div class="error" style="font-size:11px;color:var(--ot-danger);margin-top:2px">' + esc(it.error) + "</div>" : "") +
           '</div>';
         box.appendChild(row);
       });
     } catch (e) {
-      box.innerHTML = '<div class="muted" style="padding:8px;color:var(--err)">加载失败：' + esc(e.message || e) + "</div>";
+      box.innerHTML = '<div class="muted" style="padding:8px;color:var(--ot-danger)">加载失败：' + esc(e.message || e) + "</div>";
     }
   }
 

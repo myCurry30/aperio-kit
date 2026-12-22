@@ -9,26 +9,28 @@
 </head>
 <body>
 <div class="shell">
-  <!-- 标题栏：macOS 交通灯 + 拖拽区 -->
+  <!-- 顶栏：极简，画布同色；左侧品牌，中间拖拽区，右侧窗口按钮 -->
   <header class="titlebar">
-    <div class="traffic">
-      <button class="tl close" id="btnClose" title="关闭到托盘"><span>×</span></button>
-      <button class="tl min" id="btnMin" title="最小化"><span>–</span></button>
-      <button class="tl max" id="btnMax" title="最大化/还原"><span>+</span></button>
+    <div class="tb-left">
+      <img class="app-logo" src="icon-64.png" alt="" aria-hidden="true">
+      <span class="tb-name">Aperio</span>
+      <span class="tb-ver">v0.2.0</span>
     </div>
-    <div class="title"><img class="app-logo" src="icon-64.png" alt="" aria-hidden="true">Aperio</div>
+    <div class="title"></div>
     <div class="right">
-      <button class="icon-btn" id="btnSidebar" title="固定/取消固定侧栏展开" aria-label="固定侧栏">☰</button>
+      <button class="icon-btn" id="btnMin" title="最小化" aria-label="最小化"><span data-icon="win-min"></span></button>
+      <button class="icon-btn" id="btnMax" title="最大化/还原" aria-label="最大化/还原"><span data-icon="win-max"></span></button>
+      <button class="icon-btn close" id="btnClose" title="关闭到托盘" aria-label="关闭到托盘"><span data-icon="win-close"></span></button>
     </div>
   </header>
 
   <div class="body">
-    <!-- 侧栏：默认折叠为图标，悬停展开到全宽并显示文字标签 -->
-    <aside class="sidebar collapsed" id="sidebar" aria-label="功能导航">
+    <!-- 侧栏：直接坐在画布上；边缘圆形按钮折叠为图标栏 -->
+    <aside class="sidebar" id="sidebar" aria-label="功能导航">
+      <button class="side-toggle" id="btnSidebar" title="折叠/展开侧栏" aria-label="折叠或展开侧栏"><span data-icon="panel"></span></button>
       <div class="side-group">
         <div class="side-group-head">
           <span class="side-group-title">工具</span>
-          <span class="side-group-dot" id="groupDotTools" title="工具 · 6 项">6</span>
         </div>
         <button class="side-item active" data-tool="overview" data-icon="overview" title="总览 · 今日概览与快捷入口"><span class="ico" data-icon="overview"></span><span class="side-label">总览</span></button>
         <button class="side-item" data-tool="lanxin" data-icon="lanxin" title="光圈儿聊天记录 · 轨迹与每日总结"><span class="ico" data-icon="lanxin"></span><span class="side-label">光圈儿聊天记录</span></button>
@@ -41,7 +43,6 @@
       <div class="side-group">
         <div class="side-group-head">
           <span class="side-group-title">系统</span>
-          <span class="side-group-dot" id="groupDotSys" title="系统 · 1 项">1</span>
         </div>
         <button class="side-item" data-tool="settings" data-icon="settings" title="设置 · 快捷键 / 服务器 / AI / Agent"><span class="ico" data-icon="settings"></span><span class="side-label">设置</span></button>
       </div>
@@ -55,9 +56,10 @@
 
     <!-- 主内容 -->
     <main class="content">
-      <div class="page-head">
-        <div>
+      <div class="page-head day" id="pageHead">
+        <div class="page-head-main">
           <h1 id="pageTitle">总览</h1>
+          <span class="page-meta" id="pageMeta"></span>
           <p class="sub" id="pageSub">轻量个人小工具箱 · 所有数据保存在本机</p>
         </div>
         <div class="actions" id="pageActions"></div>
@@ -123,7 +125,7 @@
                   <span class="lx-title" id="lxTodayTitle">今天</span>
                   <span class="badge-status" id="lxTodayStat">– 条消息 · – 个会话</span>
                   <span class="spacer"></span>
-                  <input id="lxTodaySearch" placeholder="在当前日期消息中搜索…" style="border:1px solid var(--line-strong);border-radius:7px;padding:5px 9px;font-size:12px;background:rgba(255,255,255,0.86);outline:none;width:190px;user-select:text">
+                  <input id="lxTodaySearch" class="input sm" placeholder="在当前日期消息中搜索…">
                 </div>
                 <div class="lx-main-body" id="lxTodayBody"></div>
               </div>
@@ -141,8 +143,8 @@
                   <span class="spacer"></span>
                 </div>
                 <div class="lx-main-head" style="border-top:none">
-                  <select id="lxChatSelect" style="border:1px solid var(--line-strong);border-radius:7px;padding:5px 8px;font-size:12px;background:rgba(255,255,255,0.86);outline:none;max-width:160px"><option value="">全部会话</option></select>
-                  <input id="lxQueryInput" placeholder="关键词搜索…" style="border:1px solid var(--line-strong);border-radius:7px;padding:5px 9px;font-size:12px;background:rgba(255,255,255,0.86);outline:none;width:200px;user-select:text">
+                  <select id="lxChatSelect" class="select sm"><option value="">全部会话</option></select>
+                  <input id="lxQueryInput" class="input sm" placeholder="关键词搜索…">
                   <button class="btn sm primary" id="lxQueryBtn">搜索</button>
                   <span class="small" id="lxQueryStat"></span>
                 </div>
@@ -188,7 +190,7 @@
                       <div class="field"><label>App Secret（留空沿用）</label><input id="wbFsSecret" type="password" autocomplete="off"></div>
                       <div class="field"><label>父文件夹链接</label><input id="wbFsFolder" placeholder="https://feishu.cn/drive/folder/..."></div>
                       <div class="field"><label>租户域名（可选）</label><input id="wbFsDomain"></div>
-                      <label style="display:flex;align-items:center;gap:8px;font-size:12px;color:var(--text-2)"><input type="checkbox" id="wbFsAuto"> 生成后自动推送</label>
+                      <label class="check-label"><input type="checkbox" id="wbFsAuto"> 生成后自动推送</label>
                       <div class="row"><button class="btn" id="wbTestFs">测试飞书连接</button><span class="small" id="wbFsState"></span></div>
                       <div class="row" style="align-items:center">
                         <span class="badge-status" id="wbOauthState">未授权</span>
@@ -199,7 +201,7 @@
                     </div>
                     <div class="panel span-2">
                       <h2>每日总结模板 <span class="hint">支持 {date} 占位符</span></h2>
-                      <textarea id="wbTemplate" style="width:100%;min-height:150px;border:1px solid var(--line-strong);border-radius:8px;padding:10px 12px;font-size:12.5px;line-height:1.7;background:rgba(255,255,255,0.86);outline:none;resize:vertical;user-select:text;font-family:var(--font)"></textarea>
+                      <textarea id="wbTemplate" class="textarea"></textarea>
                       <div class="row">
                         <button class="btn primary" id="wbSave">保存工作台设置</button>
                         <span class="result-box" id="wbResult" style="flex:1;margin-top:0"></span>
@@ -222,7 +224,7 @@
             <div id="aiBody">
               <textarea id="aiInput" placeholder="把一段话交给 AI，例如：明天下午三点前把周报发给老王；后天前把发票交给财务；报销到账后一周内记一笔。也可以直接写普通待办并点击「交给 AI 整理」。"></textarea>
               <div class="row">
-                <select id="aiFolder" style="border:1px solid var(--line-strong);border-radius:7px;padding:5px 8px;font-size:12px;background:rgba(255,255,255,0.9);outline:none;max-width:180px"><option value="">根目录</option></select>
+                <select id="aiFolder" class="select sm"><option value="">根目录</option></select>
                 <button class="btn primary" id="aiSubmit">✦ 交给 AI 整理</button>
                 <span class="small" id="aiHint"></span>
               </div>
@@ -386,8 +388,8 @@
               <h2>Agent 接入 <span class="hint">MCP · HTTP 工具接口</span></h2>
               <p class="sub" style="font-size:11.5px">连接服务器后可为 Agent 创建令牌（读写 / 只读），Agent 可通过 MCP（<span class="code">/mcp</span>）或 HTTP（<span class="code">/api/v1/tools</span>）管理待办与便签，所有改动可撤销。</p>
               <div class="row">
-                <input id="agName" placeholder="令牌名称，如 Claude Code" style="flex:1;border:1px solid var(--line-strong);border-radius:8px;padding:7px 10px;font-size:12.5px;background:rgba(255,255,255,0.86);outline:none;user-select:text">
-                <select id="agScope" style="border:1px solid var(--line-strong);border-radius:8px;padding:7px 8px;font-size:12.5px;background:rgba(255,255,255,0.86);outline:none">
+                <input id="agName" class="input" placeholder="令牌名称，如 Claude Code">
+                <select id="agScope" class="select">
                   <option value="write">读写</option>
                   <option value="read">只读</option>
                 </select>
@@ -482,8 +484,8 @@
     <div class="modal-head"><h3>AI 调用记录 <span class="small" id="usageSummary"></span></h3><button class="x" id="aiUsageClose">×</button></div>
     <div class="modal-body">
       <div class="row tight" style="margin-bottom:8px">
-        <select id="usageDays" style="border:1px solid var(--line-strong);border-radius:7px;padding:4px 8px;font-size:12px"><option value="7">近 7 天</option><option value="30" selected>近 30 天</option><option value="90">近 90 天</option></select>
-        <select id="usageKind" style="border:1px solid var(--line-strong);border-radius:7px;padding:4px 8px;font-size:12px"><option value="">全部种类</option><option value="organize">AI 整理</option><option value="test">测试</option></select>
+        <select id="usageDays" class="select sm"><option value="7">近 7 天</option><option value="30" selected>近 30 天</option><option value="90">近 90 天</option></select>
+        <select id="usageKind" class="select sm"><option value="">全部种类</option><option value="organize">AI 整理</option><option value="test">测试</option></select>
       </div>
       <div id="usageList"></div>
     </div>
