@@ -32,27 +32,36 @@
         <div class="side-group-head">
           <span class="side-group-title">工具</span>
         </div>
-        <button class="side-item active" data-tool="overview" data-icon="overview" title="总览 · 今日概览与快捷入口"><span class="ico" data-icon="overview"></span><span class="side-label">总览</span></button>
-        <button class="side-item" data-tool="lanxin" data-icon="lanxin" title="光圈儿聊天记录 · 轨迹与每日总结"><span class="ico" data-icon="lanxin"></span><span class="side-label">光圈儿聊天记录</span></button>
-        <button class="side-item" data-tool="todo" data-icon="todo" title="待办 · 任务清单与 AI 整理"><span class="ico" data-icon="todo"></span><span class="side-label">待办</span><span class="badge" id="todoBadge">0</span></button>
-        <button class="side-item" data-tool="notes" data-icon="notes" title="便签 · 随手记，自动保存"><span class="ico" data-icon="notes"></span><span class="side-label">便签</span></button>
-        <button class="side-item" data-tool="text" data-icon="text" title="文本工具 · JSON / 时间戳 / Base64"><span class="ico" data-icon="text"></span><span class="side-label">文本工具</span></button>
-        <button class="side-item" data-tool="timer" data-icon="timer" title="番茄钟 · 25 分钟专注"><span class="ico" data-icon="timer"></span><span class="side-label">番茄钟</span></button>
+        <button class="side-item active" data-tool="overview" data-icon="overview" data-key="Alt+1" data-tip="今日概览与快捷入口" aria-label="总览：今日概览与快捷入口"><span class="ico" data-icon="overview"></span><span class="side-label">总览</span></button>
+        <button class="side-item" data-tool="lanxin" data-icon="lanxin" data-key="Alt+2" data-tip="聊天轨迹 · 每日总结 · 飞书推送" aria-label="光圈儿聊天记录：聊天轨迹、每日总结、飞书推送"><span class="ico" data-icon="lanxin"></span><span class="side-label">光圈儿聊天记录</span></button>
+        <button class="side-item" data-tool="todo" data-icon="todo" data-key="Alt+3" data-tip="任务清单与 AI 整理" aria-label="待办：任务清单与 AI 整理"><span class="ico" data-icon="todo"></span><span class="side-label">待办</span><span class="badge" id="todoBadge">0</span></button>
+        <button class="side-item" data-tool="notes" data-icon="notes" data-key="Alt+4" data-tip="随手记，自动保存" aria-label="便签：随手记，自动保存"><span class="ico" data-icon="notes"></span><span class="side-label">便签</span></button>
+        <button class="side-item" data-tool="text" data-icon="text" data-key="Alt+5" data-tip="JSON 格式化 · 时间戳换算 · Base64" aria-label="文本工具：JSON 格式化、时间戳换算、Base64"><span class="ico" data-icon="text"></span><span class="side-label">文本工具</span></button>
+        <button class="side-item" data-tool="timer" data-icon="timer" data-key="Alt+6" data-tip="25 分钟专注" aria-label="番茄钟：25 分钟专注"><span class="ico" data-icon="timer"></span><span class="side-label">番茄钟</span></button>
       </div>
 
       <div class="side-group">
         <div class="side-group-head">
           <span class="side-group-title">系统</span>
         </div>
-        <button class="side-item" data-tool="settings" data-icon="settings" title="设置 · 快捷键 / 服务器 / AI / Agent"><span class="ico" data-icon="settings"></span><span class="side-label">设置</span></button>
+        <button class="side-item" data-tool="settings" data-icon="settings" data-key="Alt+7" data-tip="快捷键 · 悬浮球 · 数据中心 · AI" aria-label="设置：快捷键、悬浮球、数据中心、AI"><span class="ico" data-icon="settings"></span><span class="side-label">设置</span></button>
       </div>
 
       <div class="side-spacer"></div>
       <div class="side-foot">
-        <div class="side-status" id="statusLanxin" title="聊天服务状态"><span class="dot" id="dotLanxin"></span><span class="side-foot-text" id="txtLanxin">聊天服务未连接</span></div>
-        <div class="side-status" id="statusData" title="数据模式"><span class="dot" id="dotData"></span><span class="side-foot-text" id="txtData">本机数据 · v0.2.0</span></div>
+        <div class="side-status" id="statusLanxin" data-tip-status="1" aria-label="聊天服务未连接"><span class="dot" id="dotLanxin"></span><span class="side-foot-text" id="txtLanxin">聊天服务未连接</span></div>
+        <div class="side-status" id="statusData" data-tip-status="1" aria-label="本机数据 · v0.2.0"><span class="dot" id="dotData"></span><span class="side-foot-text" id="txtData">本机数据 · v0.2.0</span></div>
       </div>
     </aside>
+
+    <!-- 侧栏收起后的悬停提示：名称 + 快捷键 + 一句描述 -->
+    <div class="side-tip" id="sideTip" role="tooltip" aria-hidden="true">
+      <div class="side-tip-head">
+        <span class="side-tip-name" id="sideTipName"></span>
+        <span class="side-tip-key" id="sideTipKey"></span>
+      </div>
+      <div class="side-tip-desc" id="sideTipDesc"></div>
+    </div>
 
     <!-- 主内容 -->
     <main class="content">
@@ -332,6 +341,7 @@
               </div>
               <div class="result-box" id="scResult"></div>
               <p class="sub" style="font-size:11.5px;margin-top:8px">组合键需包含至少一个修饰键（Ctrl / Alt / Shift / Win）或为 F1–F24 功能键。若被其他程序占用，会保留原快捷键并提示原因。</p>
+              <p class="sub" style="font-size:11.5px;margin-top:4px">页面内快捷键：<span class="code">Ctrl+K</span> 回到总览 · <span class="code">Alt+1</span>–<span class="code">Alt+7</span> 切换侧栏工具 · <span class="code">Esc</span> 返回总览。侧栏收起时，鼠标悬停图标可看到名称、描述与快捷键。</p>
             </div>
 
             <!-- 悬浮按钮 / 工具坞 -->

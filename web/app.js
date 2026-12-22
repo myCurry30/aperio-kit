@@ -85,12 +85,113 @@
     settings: { title: "设置", sub: "快捷键 · 悬浮球与工具坞 · 数据中心 · Agent 接入 · AI 整理" },
   };
 
+  // 侧栏顺序：对应快捷键 Alt+1 … Alt+7
+  const TOOL_ORDER = ["overview", "lanxin", "todo", "notes", "text", "timer", "settings"];
+
   let currentTool = "overview";
 
   // ---------------- 侧栏折叠（点击边缘按钮在图标栏与完整导航间切换，状态持久化） ----------------
   const sidebar = $("sidebar");
 
+  // 收起后悬停在图标上显示名称 + 快捷键 + 一句描述
+  let sideTipTimer = 0;
+  let sideTipAnchor = null;
+
+  function hideSideTip() {
+    clearTimeout(sideTipTimer);
+    sideTipAnchor = null;
+    const tip = $("sideTip");
+    if (tip) {
+      tip.classList.remove("show");
+      tip.setAttribute("aria-hidden", "true");
+    }
+  }
+
+  function showSideTip(anchor) {
+    const tip = $("sideTip");
+    if (!tip || !sidebar.classList.contains("collapsed")) return;
+    if (anchor === sideTipAnchor && tip.classList.contains("show")) return;
+    sideTipAnchor = anchor;
+    let name = "";
+    let desc = "";
+    let key = "";
+    if (anchor.classList.contains("side-status")) {
+      const txt = anchor.querySelector(".side-foot-text");
+      name = txt ? txt.textContent.trim() : "";
+    } else {
+      const label = anchor.querySelector(".side-label");
+      name = label ? label.textContent.trim() : "";
+      desc = anchor.getAttribute("data-tip") || "";
+      key = anchor.getAttribute("data-key") || "";
+    }
+    if (!name) return;
+    const tipName = $("sideTipName");
+    const tipKey = $("sideTipKey");
+    const tipDesc = $("sideTipDesc");
+    if (tipName) tipName.textContent = name;
+    if (tipKey) {
+      tipKey.textContent = key;
+      tipKey.classList.toggle("hidden", !key);
+    }
+    if (tipDesc) {
+      tipDesc.textContent = desc;
+      tipDesc.classList.toggle("hidden", !desc);
+    }
+    // 先量后放，避免气泡贴边或盖住内容
+    tip.style.visibility = "hidden";
+    tip.classList.remove("show");
+    tip.setAttribute("aria-hidden", "false");
+    const rect = anchor.getBoundingClientRect();
+    const tipRect = tip.getBoundingClientRect();
+    const top = Math.max(8, Math.min(window.innerHeight - tipRect.height - 8, rect.top + rect.height / 2 - tipRect.height / 2));
+    tip.style.left = Math.round(sidebar.getBoundingClientRect().right + 8) + "px";
+    tip.style.top = Math.round(top) + "px";
+    tip.style.visibility = "";
+    tip.classList.add("show");
+  }
+
+  function scheduleSideTip(anchor) {
+    clearTimeout(sideTipTimer);
+    if (!sidebar.classList.contains("collapsed")) return;
+    sideTipTimer = setTimeout(() => showSideTip(anchor), 90);
+  }
+
+  function sideTipTarget(node) {
+    return node && node.closest ? node.closest(".side-item, .side-status") : null;
+  }
+
+  function bindSideTips() {
+    sidebar.addEventListener("mouseover", (e) => {
+      if (!sidebar.classList.contains("collapsed")) return;
+      const target = sideTipTarget(e.target);
+      if (target) scheduleSideTip(target);
+    });
+    sidebar.addEventListener("mouseout", (e) => {
+      const target = sideTipTarget(e.target);
+      if (!target) return;
+      const related = sideTipTarget(e.relatedTarget);
+      if (related !== target) hideSideTip();
+    });
+    sidebar.addEventListener("mouseleave", hideSideTip);
+    sidebar.addEventListener("focusin", (e) => {
+      const target = sideTipTarget(e.target);
+      if (target) showSideTip(target);
+    });
+    sidebar.addEventListener("focusout", (e) => {
+      const target = sideTipTarget(e.target);
+      if (!target) return;
+      const related = sideTipTarget(e.relatedTarget);
+      if (related !== target) hideSideTip();
+    });
+    window.addEventListener("resize", hideSideTip);
+    window.addEventListener("scroll", hideSideTip, true);
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") hideSideTip();
+    });
+  }
+
   function setSidebarCollapsed(collapsed) {
+    hideSideTip();
     sidebar.classList.toggle("collapsed", collapsed);
     const btn = $("btnSidebar");
     if (btn) {
@@ -105,6 +206,7 @@
     $("btnSidebar").addEventListener("click", () => {
       setSidebarCollapsed(!sidebar.classList.contains("collapsed"));
     });
+    bindSideTips();
   }
 
   // ---------------- 页面切换 ----------------
@@ -133,6 +235,7 @@
 
   function showTool(id) {
     if (!PAGE_META[id]) id = "overview";
+    hideSideTip();
     currentTool = id;
     document.querySelectorAll(".side-item").forEach((b) => b.classList.toggle("active", b.dataset.tool === id));
     document.querySelectorAll(".page").forEach((p) => p.classList.toggle("hidden", p.id !== "page-" + id));
@@ -168,11 +271,11 @@
       dot.className = "dot " + (online ? "ok" : "warn");
       const user = info.user && info.user.username ? info.user.username : "";
       txt.textContent = "服务器 · " + (user || "已登录");
-      if (wrap) wrap.title = "数据模式：服务器 " + info.url + (online ? "（已连接）" : "（离线，等待服务器恢复）");
+      if (wrap) wrap.setAttribute("aria-label", "数据模式：服务器 " + info.url + (online ? "（已连接）" : "（离线，等待服务器恢复）"));
     } else {
       dot.className = "dot ok";
       txt.textContent = "本机数据 · v0.2.0";
-      if (wrap) wrap.title = "数据模式：本机（localStorage）";
+      if (wrap) wrap.setAttribute("aria-label", "数据模式：本机（localStorage）");
     }
   }
 
@@ -188,7 +291,7 @@
     $("dotLanxin").className = "dot " + (ok ? "ok" : "err");
     $("txtLanxin").textContent = ok ? "聊天服务已连接" : "聊天服务未连接";
     const wrap = $("statusLanxin");
-    if (wrap) wrap.title = "聊天工作台服务 " + getLanxinUrl() + (ok ? "（已连接）" : "（未连接）");
+    if (wrap) wrap.setAttribute("aria-label", "聊天工作台服务 " + getLanxinUrl() + (ok ? "（已连接）" : "（未连接）"));
   }
 
   async function refreshLanxinStatus() {
@@ -1181,6 +1284,18 @@
         if (r.error) { setResult($("scResult"), r.error, "err"); return; }
         applyShortcut(r.accel);
         return;
+      }
+      // 页面内快捷键：Alt+1 … Alt+7 对应侧栏工具顺序（忽略 AltGr 组合）
+      if (e.altKey && !e.ctrlKey && !e.metaKey && !e.shiftKey && !e.repeat) {
+        const m = /^Digit([1-7])$/.exec(e.code || "");
+        if (m) {
+          const tool = TOOL_ORDER[Number(m[1]) - 1];
+          if (tool) {
+            e.preventDefault();
+            showTool(tool);
+            return;
+          }
+        }
       }
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
         const tag = (e.target && e.target.tagName || "").toLowerCase();

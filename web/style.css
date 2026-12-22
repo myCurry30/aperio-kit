@@ -308,6 +308,47 @@ a:hover { text-decoration: underline; text-underline-offset: 2px; }
 .sidebar.collapsed .side-item .ico { flex: 0 0 16px; }
 .sidebar.collapsed .side-item .badge { display: none; }
 
+/* 收起后的悬停提示（跟随 OpenTodo 浮层规范：pop 底 + 细边 + shadow-3） */
+.side-tip {
+  position: fixed;
+  z-index: 210;
+  pointer-events: none;
+  max-width: 260px;
+  padding: 9px 11px;
+  background: var(--ot-pop);
+  border: 1px solid var(--ot-border);
+  border-radius: var(--radius-popover);
+  box-shadow: var(--shadow-3);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateX(-4px);
+  transition: opacity 120ms var(--ease), transform 120ms var(--ease), visibility 120ms;
+}
+.side-tip.show { opacity: 1; visibility: visible; transform: translateX(0); }
+.side-tip-head { display: flex; align-items: center; gap: 8px; }
+.side-tip-name {
+  font-size: 13px; font-weight: 600; color: var(--ot-text-strong);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.side-tip-key {
+  flex: 0 0 auto;
+  font-family: var(--mono);
+  font-size: 10.5px;
+  line-height: 1;
+  color: var(--ot-muted);
+  background: var(--ot-sunken);
+  border: 1px solid var(--ot-border);
+  border-radius: 5px;
+  padding: 3px 6px;
+  white-space: nowrap;
+}
+.side-tip-desc {
+  margin-top: 5px;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--ot-muted);
+}
+
 .side-spacer { flex: 1; }
 
 .side-foot {
