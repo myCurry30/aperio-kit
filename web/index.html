@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>光圈儿工具箱</title>
+<title>Aperio</title>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -15,7 +15,7 @@
       <button class="tl min" id="btnMin" title="最小化"><span>–</span></button>
       <button class="tl max" id="btnMax" title="最大化/还原"><span>+</span></button>
     </div>
-    <div class="title">光圈儿工具箱</div>
+    <div class="title">Aperio</div>
     <div class="right">
       <button class="icon-btn" id="btnSidebar" title="固定/取消固定侧栏展开" aria-label="固定侧栏">☰</button>
     </div>
@@ -369,13 +369,13 @@
                   <div class="result-box" id="dsResult"></div>
                 </div>
                 <div>
-                  <p class="sub" style="font-size:12px">连接服务器后：待办与便签保存到服务器上的 SQLite（<span class="code">photon-server/data</span>），所有改动写入变更记录并可在「总览 → 最近变更」撤销。</p>
+                  <p class="sub" style="font-size:12px">连接服务器后：待办与便签保存到服务器上的 SQLite（<span class="code">aperio-server/data</span>），所有改动写入变更记录并可在「总览 → 最近变更」撤销。</p>
                   <div class="field"><label>数据迁移</label><div class="muted" id="dsMigrateInfo">本机模式无需迁移。连接服务器后如本机有数据，可一键上传到服务器。</div></div>
                   <div class="row">
                     <button class="btn" id="dsMigrate" disabled>迁移本机数据到服务器</button>
                     <button class="btn" id="dsDocs">查看服务器部署说明</button>
                   </div>
-                  <p class="small" style="margin-top:8px">本机启动服务：在 <span class="code">photon-toolbox\server</span> 运行 <span class="code">run_server.bat</span>，或 <span class="code">python -m uvicorn app.main:app --port 8790</span>。</p>
+                  <p class="small" style="margin-top:8px">本机启动服务：在 <span class="code">aperio-kit\server</span> 运行 <span class="code">run_server.bat</span>，或 <span class="code">python -m uvicorn app.main:app --port 8790</span>。</p>
                 </div>
               </div>
             </div>
@@ -429,7 +429,7 @@
             <!-- 关于 / 本地数据 -->
             <div class="panel">
               <h2>关于与本地数据</h2>
-              <p class="sub" style="font-size:12px;line-height:1.7">光圈儿工具箱 v0.2.0 · Rust/Tauri 2 + 原生前端。待办、便签、设置在本机模式保存于 WebView 数据目录；聊天记录、每日总结、工作台模型/飞书配置仍保存在 <span class="code">lanxin-chat-reader</span> 项目目录。</p>
+              <p class="sub" style="font-size:12px;line-height:1.7">Aperio v0.2.0 · Rust/Tauri 2 + 原生前端。待办、便签、设置在本机模式保存于 WebView 数据目录；聊天记录、每日总结、工作台模型/飞书配置仍保存在 <span class="code">lanxin-chat-reader</span> 项目目录。</p>
               <div class="row">
                 <button class="btn" id="btnAbout">关于</button>
                 <button class="btn" id="btnCheckServer">检查服务器健康</button>

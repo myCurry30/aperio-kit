@@ -1,16 +1,16 @@
-# 光圈儿工具箱 · 数据中心服务器（Photon Server v0.2.0）
+# Aperio · 数据中心服务器（Aperio Server v0.2.0）
 
 参考 NextTodo 的思路：把待办、便签、分组、改动记录集中存到一台服务器上的 SQLite，
 让桌面工具箱（以及可选的 Agent）通过 HTTP / MCP 读写，多端共享并支持撤销。
 
 - 运行时：Python 3.10+（本机 3.14 已验证），依赖 FastAPI + uvicorn + requests + cryptography
-- 数据：`server/data/photon.db`（SQLite，WAL 模式）+ `server/data/secret.key`（AI API Key 加密密钥）
+- 数据：`server/data/aperio.db`（SQLite，WAL 模式）+ `server/data/secret.key`（AI API Key 加密密钥）
 - 地址：默认 `http://127.0.0.1:8790`
 
 ## 1. 本地启动
 
 ```powershell
-cd photon-toolbox\server
+cd aperio-kit\server
 pip install -r requirements.txt     # 首次
 .\run_server.bat                     # 或：
 python -X utf8 -m uvicorn app.main:app --host 127.0.0.1 --port 8790
@@ -23,15 +23,15 @@ python -X utf8 -m uvicorn app.main:app --host 127.0.0.1 --port 8790
 
 | 变量 | 说明 | 默认 |
 |---|---|---|
-| `PHOTON_DATA_DIR` | 数据目录 | `server/data` |
-| `PHOTON_DB_PATH` | SQLite 文件路径（优先于 PHOTON_DATA_DIR） | `<数据目录>/photon.db` |
-| `PHOTON_HOST` / `PHOTON_PORT` | `run_server.bat` 的监听地址与端口 | `127.0.0.1` / `8790` |
+| `APERIO_DATA_DIR` | 数据目录 | `server/data` |
+| `APERIO_DB_PATH` | SQLite 文件路径（优先于 APERIO_DATA_DIR） | `<数据目录>/aperio.db` |
+| `APERIO_HOST` / `APERIO_PORT` | `run_server.bat` 的监听地址与端口 | `127.0.0.1` / `8790` |
 
 ## 2. 局域网 / 远程部署
 
-- 局域网：`run_server.bat` 前设置 `set PHOTON_HOST=0.0.0.0`，在 Windows 防火墙放行入站 TCP 8790，工具箱中填写 `http://<服务器IP>:8790`。
+- 局域网：`run_server.bat` 前设置 `set APERIO_HOST=0.0.0.0`，在 Windows 防火墙放行入站 TCP 8790，工具箱中填写 `http://<服务器IP>:8790`。
 - 公网：**必须**放在 HTTPS 反向代理之后（Nginx / Caddy / Cloudflare Tunnel 等），代理到 `http://127.0.0.1:8790`。本服务自身只做令牌校验，不加密传输。
-- 备份：定期复制 `data/photon.db`（以及 `-wal`、`-shm`）和 `data/secret.key`；两者一起备份才能解密 AI Key。丢失 `secret.key` 只需重新填写 AI 配置的 API Key。
+- 备份：定期复制 `data/aperio.db`（以及 `-wal`、`-shm`）和 `data/secret.key`；两者一起备份才能解密 AI Key。丢失 `secret.key` 只需重新填写 AI 配置的 API Key。
 - 不要暴露调试接口：本服务已限制 `/api/tokens`、`/api/ai/configs`、`/api/ai/test`、`/api/ai/jobs/*/apply` 只能由登录会话（scope=session）访问。
 
 ## 3. 账号与令牌
@@ -73,7 +73,7 @@ curl -s -X POST http://127.0.0.1:8790/api/v1/tools/add_task \
 
 | 方法与路径 | 说明 |
 |---|---|
-| `GET /api/health` | `{status, app:"photon-server", version, time}` |
+| `GET /api/health` | `{status, app:"aperio-server", version, time}` |
 | `POST /api/auth/register` | `{username,password}` 注册 |
 | `POST /api/auth/login` | 返回 `{token, user}` |
 | `POST /api/auth/logout` | 注销当前会话 |
@@ -98,7 +98,7 @@ curl -s -X POST http://127.0.0.1:8790/api/v1/tools/add_task \
 ## 7. 测试
 
 ```powershell
-cd photon-toolbox\server
+cd aperio-kit\server
 python -m unittest discover -s tests -v
 ```
 

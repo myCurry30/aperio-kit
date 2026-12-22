@@ -6,7 +6,7 @@
   "use strict";
 
   const $ = (id) => document.getElementById(id);
-  const UI = window.PhotonUI;
+  const UI = window.AperioUI;
 
   const state = {
     online: false,

@@ -1,7 +1,7 @@
-"""光圈儿工具箱 · 数据中心服务器（FastAPI）。
+"""Aperio · 数据中心服务器（FastAPI）。
 
 启动：python -X utf8 -m uvicorn app.main:app --host 127.0.0.1 --port 8790
-数据：server/data/photon.db（SQLite，WAL）+ secret.key（AI Key 加密密钥）
+数据：server/data/aperio.db（SQLite，WAL）+ secret.key（AI Key 加密密钥）
 """
 from __future__ import annotations
 
@@ -26,7 +26,7 @@ async def _lifespan(_app: FastAPI):
     yield
 
 
-app = FastAPI(title="光圈儿工具箱 · 数据中心", version=__version__, lifespan=_lifespan)
+app = FastAPI(title="Aperio · 数据中心", version=__version__, lifespan=_lifespan)
 
 app.add_middleware(
     CORSMiddleware,
@@ -102,7 +102,7 @@ def _actor(auth: dict) -> str:
 # ---------------------------------------------------------------------------
 @app.get("/api/health")
 def api_health() -> dict:
-    return {"status": "ok", "app": "photon-server", "version": __version__,
+    return {"status": "ok", "app": "aperio-server", "version": __version__,
             "time": datetime.now().isoformat(timespec="seconds")}
 
 

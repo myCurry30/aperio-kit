@@ -1,10 +1,10 @@
-/* 数据层：本机模式（localStorage）与服务器模式（photon-server HTTP API）统一抽象。
+/* 数据层：本机模式（localStorage）与服务器模式（aperio-server HTTP API）统一抽象。
  * 所有页面通过 window.Data 读写待办、便签、文件夹、变更记录与登录状态。
  */
 (function () {
   "use strict";
   const S = window.Store;
-  const PREFIX = "photon:";
+  const PREFIX = "aperio:";
 
   const state = {
     server: S.read("server", null), // {url, token, user}

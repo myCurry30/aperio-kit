@@ -1,8 +1,8 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "PhotonToolbox",
+  "productName": "Aperio",
   "version": "0.2.0",
-  "identifier": "com.photon.toolbox",
+  "identifier": "com.aperio.kit",
   "build": {
     "frontendDist": "../web"
   },
@@ -31,7 +31,7 @@
         "languages": ["SimpChinese"]
       }
     },
-    "shortDescription": "光圈儿工具箱 — 轻量个人小工具箱",
-    "longDescription": "光圈儿工具箱：整合聊天记录、每日总结、待办、便签与文本工具的个人桌面工具箱。"
+    "shortDescription": "Aperio — 轻量个人小工具箱",
+    "longDescription": "Aperio：整合聊天记录、每日总结、待办、便签与文本工具的个人桌面工具箱。"
   }
 }

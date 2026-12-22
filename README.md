@@ -1,4 +1,4 @@
-# 光圈儿工具箱 · PhotonToolbox v0.2.0
+# Aperio · aperio-kit v0.2.0
 
 轻量个人桌面小工具箱（Windows，macOS 风格）：**Rust + Tauri 2** 外壳 + 原生 HTML/CSS/JS 前端，
 不捆绑 Chromium（使用系统 WebView2），exe 约 4MB（release）。
@@ -23,7 +23,7 @@
 ## 目录结构
 
 ```
-photon-toolbox/
+aperio-kit/
 ├── src-tauri/                 # Rust 外壳（Tauri 2）
 │   ├── Cargo.toml
 │   ├── tauri.conf.json
@@ -41,7 +41,7 @@ photon-toolbox/
 │   ├── dock.js                # 工具坞逻辑
 │   ├── icons.js               # 共享 SVG 图标集
 │   └── store.js               # 本地存储封装
-├── server/                    # Photon Server 数据中心（Python FastAPI + SQLite，MCP/HTTP 工具接口）
+├── server/                    # Aperio Server 数据中心（Python FastAPI + SQLite，MCP/HTTP 工具接口）
 │   ├── app/{main.py, models.py, ai.py, mcp.py, tools.py, ...}
 │   ├── tests/test_server.py
 │   ├── requirements.txt
@@ -60,7 +60,7 @@ photon-toolbox/
 - 数据中心可选：Python 3.10+（FastAPI / uvicorn / requests / cryptography，详见 `server/README.md`）
 
 ```cmd
-cd photon-toolbox
+cd aperio-kit
 build.bat                    # 等价于在 src-tauri 下 cargo build --release
 ```
 
@@ -72,15 +72,15 @@ $env:RUSTUP_HOME = "$root\rustup"
 $env:CARGO_HOME = "$root\cargo"
 $env:PATH = "$root\cargo\bin;$env:PATH"
 
-cd photon-toolbox\src-tauri
-cargo build --release        # 产物：target\release\photon-toolbox.exe
+cd aperio-kit\src-tauri
+cargo build --release        # 产物：target\release\aperio-kit.exe
 ```
 
-> CRATE 源已配置为 rsproxy 镜像（`photon-toolbox/.cargo/config.toml`）。
+> CRATE 源已配置为 rsproxy 镜像（`aperio-kit/.cargo/config.toml`）。
 
 ## 运行
 
-双击 `target\release\photon-toolbox.exe`（或 `启动工具箱.bat`）。
+双击 `target\release\aperio-kit.exe`（或 `启动工具箱.bat`）。
 
 - **本机模式**：无需任何服务，待办/便签保存在本机 WebView localStorage。
 - **服务器模式**：先启动数据中心（`server\run_server.bat`，默认 `http://127.0.0.1:8790`），在「设置 → 数据中心」注册并登录；待办/便签/变更/AI 配置存到服务器 SQLite，可多端同步、可撤销，Agent 可通过 MCP（`/mcp`）或 HTTP 工具接口读写。详见 `server/README.md`。
@@ -90,9 +90,9 @@ cargo build --release        # 产物：target\release\photon-toolbox.exe
 
 | 变量 | 说明 |
 |---|---|
-| `PHOTON_DATA_DIR` | WebView2 数据目录（默认 `%LOCALAPPDATA%\PhotonToolbox\webview2`，失败回退 exe 同目录 `photon-data\webview2`） |
-| `PHOTON_SETTINGS_DIR` | 工具箱设置文件（快捷键等）所在目录 |
-| `PHOTON_LANXIN_DIR` | `lanxin-chat-reader` 项目目录（默认自动向上查找） |
+| `APERIO_DATA_DIR` | WebView2 数据目录（默认 `%LOCALAPPDATA%\Aperio\webview2`，失败回退 exe 同目录 `aperio-data\webview2`） |
+| `APERIO_SETTINGS_DIR` | 工具箱设置文件（快捷键等）所在目录 |
+| `APERIO_LANXIN_DIR` | `lanxin-chat-reader` 项目目录（默认自动向上查找） |
 
 ## 设计语言（macOS 风）
 

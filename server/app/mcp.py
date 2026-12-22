@@ -13,7 +13,7 @@ from . import __version__, tools
 from .models import ApiError
 
 PROTOCOL_VERSION = "2025-06-18"
-SERVER_NAME = "photon-toolbox"
+SERVER_NAME = "aperio-kit"
 
 
 def _error(id_: Any, code: int, message: str, data: Any = None) -> dict:

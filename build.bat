@@ -13,5 +13,5 @@ cd /d "%ROOT%src-tauri"
 cargo build --release %*
 if errorlevel 1 exit /b %ERRORLEVEL%
 echo.
-echo 构建完成：%ROOT%src-tauri\target\release\photon-toolbox.exe
+echo 构建完成：%ROOT%src-tauri\target\release\aperio-kit.exe
 exit /b 0

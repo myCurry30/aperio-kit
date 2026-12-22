@@ -1,4 +1,4 @@
-/* 光圈儿工具箱 v0.2 主窗逻辑（原生 JS，无构建、无 CDN）
+/* Aperio v0.2 主窗逻辑（原生 JS，无构建、无 CDN）
  * 负责：侧栏折叠、页面导航、总览、待办、便签、文本工具、番茄钟、设置页（快捷键 / 悬浮球 / 数据中心 / Agent / 后端地址）。
  * 重制工作台见 lanxin.js；AI 整理与模型配置见 ai.js。
  */
@@ -8,7 +8,7 @@
   const $ = (id) => document.getElementById(id);
   const S = window.Store;
   const D = window.Data;
-  const I = window.PhotonIcons;
+  const I = window.AperioIcons;
 
   function invoke(cmd, args) {
     const core = window.__TAURI__ && window.__TAURI__.core;
@@ -130,7 +130,7 @@
     if (id === "lanxin" && window.Lanxin) window.Lanxin.onShow();
     if (id === "todo") {
       renderTodos();
-      if (window.PhotonAI) window.PhotonAI.onTodoShow();
+      if (window.AperioAI) window.AperioAI.onTodoShow();
     }
     if (id === "notes") renderNotes();
     if (id === "timer") renderTimer();
@@ -858,7 +858,7 @@
       setResult($("dsResult"), (isRegister ? "注册成功，" : "") + "已连接服务器：" + url + "（" + username + "）", "ok");
       toast(isRegister ? "注册成功，已登录" : "已连接服务器", "ok");
       renderDataCenter();
-      if (window.PhotonAI) window.PhotonAI.refreshSettings();
+      if (window.AperioAI) window.AperioAI.refreshSettings();
       if (currentTool === "overview") renderOverview();
     } catch (e) {
       setResult($("dsResult"), (isRegister ? "注册失败：" : "登录失败：") + (e.message || e), "err");
@@ -883,7 +883,7 @@
     setResult($("dsResult"), "已断开服务器，回到本机模式。", "ok");
     toast("已断开服务器", "ok");
     renderDataCenter();
-    if (window.PhotonAI) window.PhotonAI.refreshSettings();
+    if (window.AperioAI) window.AperioAI.refreshSettings();
     if (currentTool === "overview") renderOverview();
   }
 
@@ -906,7 +906,7 @@
 
   function showServerDocs() {
     setResult($("dsResult"),
-      "部署步骤：\n1. 进入 photon-toolbox\\server 目录\n2. 运行 run_server.bat（或 python -X utf8 -m uvicorn app.main:app --host 127.0.0.1 --port 8790）\n3. 本页填写 http://127.0.0.1:8790，先注册新账号再登录\n4. 远程部署请加 HTTPS 反向代理并放行端口；详细说明见 server\\README.md", "ok");
+      "部署步骤：\n1. 进入 aperio-kit\\server 目录\n2. 运行 run_server.bat（或 python -X utf8 -m uvicorn app.main:app --host 127.0.0.1 --port 8790）\n3. 本页填写 http://127.0.0.1:8790，先注册新账号再登录\n4. 远程部署请加 HTTPS 反向代理并放行端口；详细说明见 server\\README.md", "ok");
   }
 
   // ---------------- 设置页：Agent 接入 ----------------
@@ -968,7 +968,7 @@
       const base = D.baseUrl();
       const mcp = {
         mcpServers: {
-          "photon-toolbox": {
+          "aperio-kit": {
             type: "http",
             url: base + "/mcp",
             headers: { Authorization: "Bearer " + tok },
@@ -1015,7 +1015,7 @@
     loadDockPanel();
     renderDataCenter();
     renderAgentSection();
-    if (window.PhotonAI) window.PhotonAI.refreshSettings();
+    if (window.AperioAI) window.AperioAI.refreshSettings();
   }
 
   // ---------------- 设置页绑定 ----------------
@@ -1074,7 +1074,7 @@
     });
     $("setTestLanxin").addEventListener("click", () => testLanxinFromSettings(true));
     $("btnAbout").addEventListener("click", () => {
-      toast("光圈儿工具箱 v0.2.0 · Rust/Tauri 2 + 原生前端 · 数据中心 / Agent / AI 整理", "");
+      toast("Aperio v0.2.0 · Rust/Tauri 2 + 原生前端 · 数据中心 / Agent / AI 整理", "");
     });
     $("btnCheckServer").addEventListener("click", async () => {
       const ok = await refreshLanxinStatus();
@@ -1229,7 +1229,7 @@
     // 等 lanxin.js / ai.js 都加载并执行完再初始化，避免在脚本加载间隙漏掉模块
     D.onChange(onDataChange);
     if (window.Lanxin) window.Lanxin.init();
-    if (window.PhotonAI) window.PhotonAI.init();
+    if (window.AperioAI) window.AperioAI.init();
     D.init().then(() => {
       updateDataFoot();
       updateBadges();
@@ -1253,7 +1253,7 @@
   }
 
   // 暴露给 lanxin.js / ai.js 使用
-  window.PhotonUI = {
+  window.AperioUI = {
     $: $, esc: esc, toast: toast, invoke: invoke, copyText: copyText, setResult: setResult,
     fmtTime: fmtTime, fmtDateTime: fmtDateTime, fmtDateShort: fmtDateShort,
     getLanxinUrl: getLanxinUrl, refreshLanxinStatus: refreshLanxinStatus, setLanxinFoot: setLanxinFoot,

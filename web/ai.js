@@ -1,12 +1,12 @@
 /* AI 整理（待办页）与 AI 模型配置 / 用量（设置页）
- * 依赖 window.Data（服务器模式 API）与 window.PhotonUI。
+ * 依赖 window.Data（服务器模式 API）与 window.AperioUI。
  */
 (function () {
   "use strict";
 
   const $ = (id) => document.getElementById(id);
   const D = window.Data;
-  const UI = window.PhotonUI;
+  const UI = window.AperioUI;
   const esc = UI.esc;
 
   const PROVIDERS = {
@@ -733,7 +733,7 @@
     });
   }
 
-  window.PhotonAI = {
+  window.AperioAI = {
     init: init,
     onTodoShow: onTodoShow,
     refreshSettings: refreshSettings,

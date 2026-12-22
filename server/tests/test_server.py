@@ -1,4 +1,4 @@
-"""Photon Server 单元测试：认证、待办/便签/文件夹、撤销、令牌与权限、HTTP 工具、MCP、AI 配置/整理/应用/用量。
+"""Aperio Server 单元测试：认证、待办/便签/文件夹、撤销、令牌与权限、HTTP 工具、MCP、AI 配置/整理/应用/用量。
 
 运行：python -m unittest discover -s tests -v（在 server 目录下）
 """
@@ -76,7 +76,7 @@ class ServerTests(unittest.TestCase):
         base.mkdir(parents=True, exist_ok=True)
         cls.tmp = base / ("t_" + uuid.uuid4().hex[:10])
         cls.tmp.mkdir()
-        os.environ["PHOTON_DB_PATH"] = str(cls.tmp / "photon.db")
+        os.environ["APERIO_DB_PATH"] = str(cls.tmp / "aperio.db")
         cls.mock = HTTPServer(("127.0.0.1", 0), _MockAIHandler)
         cls.mock_port = cls.mock.server_address[1]
         cls.mock_thread = threading.Thread(target=cls.mock.serve_forever, daemon=True)
@@ -109,7 +109,7 @@ class ServerTests(unittest.TestCase):
     def test_01_health_and_auth_errors(self):
         r = self.client.get("/api/health")
         self.assertEqual(r.status_code, 200)
-        self.assertEqual(r.json()["app"], "photon-server")
+        self.assertEqual(r.json()["app"], "aperio-server")
         r = self.client.post("/api/auth/login", json={"username": "alice", "password": "wrong"})
         self.assertEqual(r.status_code, 401)
         r = self.client.get("/api/snapshot")

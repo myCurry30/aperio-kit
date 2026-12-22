@@ -5,7 +5,7 @@
  */
 (function () {
   "use strict";
-  if (window.PhotonIcons) window.PhotonIcons.apply(document);
+  if (window.AperioIcons) window.AperioIcons.apply(document);
 
   const root = document.getElementById("dockRoot");
   const orb = document.getElementById("dockOrb");
@@ -106,7 +106,7 @@
     rail.querySelectorAll(".rail-btn").forEach(function (b) {
       b.classList.toggle("active", b === btn);
     });
-    tipIco.innerHTML = window.PhotonIcons ? window.PhotonIcons.get(info.ico) : "";
+    tipIco.innerHTML = window.AperioIcons ? window.AperioIcons.get(info.ico) : "";
     tipName.textContent = info.name;
     tipSub.textContent = info.sub;
     tipDesc.textContent = info.desc;

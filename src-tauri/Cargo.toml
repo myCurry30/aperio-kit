@@ -1,12 +1,12 @@
 [package]
-name = "photon-toolbox"
+name = "aperio-kit"
 version = "0.2.0"
-description = "光圈儿工具箱 — 轻量个人小工具箱"
-authors = ["photon"]
+description = "Aperio — 轻量个人小工具箱"
+authors = ["aperio"]
 edition = "2021"
 
 [lib]
-name = "photon_toolbox_lib"
+name = "aperio_kit_lib"
 path = "src/lib.rs"
 
 [build-dependencies]

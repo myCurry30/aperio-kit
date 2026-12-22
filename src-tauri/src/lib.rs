@@ -1,4 +1,4 @@
-//! 光圈儿工具箱 — Tauri 2 外壳（Rust）
+//! Aperio — Tauri 2 外壳（Rust）
 //!
 //! 负责：主窗（macOS 风自绘标题栏）、桌面悬浮球 / 工具坞（dock 窗口，可拖动、
 //! 可换左右边、点击只展开图标列）、系统托盘、可修改的全局热键（默认 Ctrl+Alt+Space）、
@@ -40,7 +40,7 @@ static DOCK_ENABLED: AtomicBool = AtomicBool::new(true);
 static MOVE_GEN: AtomicU64 = AtomicU64::new(0);
 /// 上次注册全局快捷键的错误
 static SHORTCUT_ERROR: Mutex<Option<String>> = Mutex::new(None);
-/// 当前设置（首次读取时从 photon.json 加载）
+/// 当前设置（首次读取时从 aperio.json 加载）
 static SETTINGS: Mutex<Option<AppSettings>> = Mutex::new(None);
 
 fn default_shortcut() -> String {
@@ -56,7 +56,7 @@ fn default_ratio() -> f64 {
     0.5
 }
 
-/// 应用设置（持久化到 photon.json）
+/// 应用设置（持久化到 aperio.json）
 #[derive(Serialize, Deserialize, Clone)]
 struct AppSettings {
     #[serde(default = "default_shortcut")]
@@ -109,10 +109,10 @@ fn geo_from_monitor(m: &Monitor) -> Geo {
     }
 }
 
-/// 设置文件所在目录：PHOTON_SETTINGS_DIR → PHOTON_DATA_DIR 的父目录 →
-/// %LOCALAPPDATA%\PhotonToolbox → exe 同目录 photon-data。
+/// 设置文件所在目录：APERIO_SETTINGS_DIR → APERIO_DATA_DIR 的父目录 →
+/// %LOCALAPPDATA%\Aperio → exe 同目录 aperio-data。
 fn settings_dir() -> Option<PathBuf> {
-    if let Ok(d) = std::env::var("PHOTON_SETTINGS_DIR") {
+    if let Ok(d) = std::env::var("APERIO_SETTINGS_DIR") {
         if !d.trim().is_empty() {
             let p = PathBuf::from(d.trim());
             if std::fs::create_dir_all(&p).is_ok() {
@@ -120,7 +120,7 @@ fn settings_dir() -> Option<PathBuf> {
             }
         }
     }
-    if let Ok(d) = std::env::var("PHOTON_DATA_DIR") {
+    if let Ok(d) = std::env::var("APERIO_DATA_DIR") {
         if !d.trim().is_empty() {
             let p = PathBuf::from(d.trim());
             if let Some(parent) = p.parent() {
@@ -131,14 +131,14 @@ fn settings_dir() -> Option<PathBuf> {
         }
     }
     if let Ok(local) = std::env::var("LOCALAPPDATA") {
-        let p = PathBuf::from(local).join("PhotonToolbox");
+        let p = PathBuf::from(local).join("Aperio");
         if std::fs::create_dir_all(&p).is_ok() {
             return Some(p);
         }
     }
     if let Ok(exe) = std::env::current_exe() {
         if let Some(dir) = exe.parent() {
-            let p = dir.join("photon-data");
+            let p = dir.join("aperio-data");
             if std::fs::create_dir_all(&p).is_ok() {
                 return Some(p);
             }
@@ -148,7 +148,7 @@ fn settings_dir() -> Option<PathBuf> {
 }
 
 fn settings_path() -> Option<PathBuf> {
-    settings_dir().map(|d| d.join("photon.json"))
+    settings_dir().map(|d| d.join("aperio.json"))
 }
 
 /// 读取设置文件（不缓存）
@@ -572,9 +572,9 @@ fn open_tool(app: AppHandle, tool_id: String) {
     let _ = app.emit("open-tool", tool_id);
 }
 
-/// 解析 WebView2 数据目录：优先 PHOTON_DATA_DIR，其次 LOCALAPPDATA，最后回退到 exe 同目录
+/// 解析 WebView2 数据目录：优先 APERIO_DATA_DIR，其次 LOCALAPPDATA，最后回退到 exe 同目录
 fn resolve_data_dir() -> Option<PathBuf> {
-    if let Ok(dir) = std::env::var("PHOTON_DATA_DIR") {
+    if let Ok(dir) = std::env::var("APERIO_DATA_DIR") {
         if !dir.trim().is_empty() {
             let p = PathBuf::from(dir.trim());
             if std::fs::create_dir_all(&p).is_ok() {
@@ -584,11 +584,11 @@ fn resolve_data_dir() -> Option<PathBuf> {
     }
     let mut candidates: Vec<PathBuf> = Vec::new();
     if let Ok(local) = std::env::var("LOCALAPPDATA") {
-        candidates.push(PathBuf::from(local).join("PhotonToolbox").join("webview2"));
+        candidates.push(PathBuf::from(local).join("Aperio").join("webview2"));
     }
     if let Ok(exe) = std::env::current_exe() {
         if let Some(dir) = exe.parent() {
-            candidates.push(dir.join("photon-data").join("webview2"));
+            candidates.push(dir.join("aperio-data").join("webview2"));
         }
     }
     for c in candidates {
@@ -601,7 +601,7 @@ fn resolve_data_dir() -> Option<PathBuf> {
 
 /// 查找「光圈儿聊天记录」项目目录（支持 exe 同目录与开发目录向上查找）
 fn find_lanxin_dir() -> Option<PathBuf> {
-    if let Ok(dir) = std::env::var("PHOTON_LANXIN_DIR") {
+    if let Ok(dir) = std::env::var("APERIO_LANXIN_DIR") {
         let p = PathBuf::from(dir);
         if p.join("lanxin_gui").is_dir() {
             return Some(p);
@@ -641,7 +641,7 @@ fn lanxin_start_backend() -> serde_json::Value {
         return json!({"ok": true, "message": "工作台后端已在运行", "url": "http://127.0.0.1:8765"});
     }
     let Some(dir) = find_lanxin_dir() else {
-        return json!({"ok": false, "message": "未找到 lanxin-chat-reader 目录，请设置 PHOTON_LANXIN_DIR 或把项目放在工具箱旁边"});
+        return json!({"ok": false, "message": "未找到 lanxin-chat-reader 目录，请设置 APERIO_LANXIN_DIR 或把项目放在工具箱旁边"});
     };
     let python = if PathBuf::from(r"C:\Python314\python.exe").exists() {
         r"C:\Python314\python.exe".to_string()
@@ -724,14 +724,14 @@ pub fn run() {
                 }
             }
 
-            // WebView2 数据目录：PHOTON_DATA_DIR → LOCALAPPDATA → exe 同目录回退
+            // WebView2 数据目录：APERIO_DATA_DIR → LOCALAPPDATA → exe 同目录回退
             let data_dir = resolve_data_dir();
             let main_builder = WebviewWindowBuilder::new(
                 app,
                 "main",
                 WebviewUrl::App("index.html".into()),
             )
-            .title("光圈儿工具箱")
+            .title("Aperio")
             .inner_size(1200.0, 780.0)
             .min_inner_size(960.0, 620.0)
             .decorations(false)
@@ -773,7 +773,7 @@ pub fn run() {
                 "dock",
                 WebviewUrl::App("dock.html".into()),
             )
-            .title("光圈儿工具坞")
+            .title("Aperio 工具坞")
             .inner_size(DOCK_COLLAPSED_W, DOCK_COLLAPSED_H)
             .decorations(false)
             .transparent(true)
@@ -834,9 +834,9 @@ pub fn run() {
                     &quit_item,
                 ],
             )?;
-            TrayIconBuilder::with_id("photon-tray")
+            TrayIconBuilder::with_id("aperio-tray")
                 .icon(app.default_window_icon().unwrap().clone())
-                .tooltip("光圈儿工具箱")
+                .tooltip("Aperio")
                 .menu(&menu)
                 .show_menu_on_left_click(false)
                 .on_menu_event(move |app, event| match event.id().as_ref() {
@@ -866,5 +866,5 @@ pub fn run() {
             Ok(())
         })
         .run(tauri::generate_context!())
-        .expect("启动光圈儿工具箱失败");
+        .expect("启动Aperio失败");
 }

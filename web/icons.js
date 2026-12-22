@@ -1,4 +1,4 @@
-/* 光圈儿工具箱 — 共享线性 SVG 图标集（原生、无依赖） */
+/* Aperio — 共享线性 SVG 图标集（原生、无依赖） */
 (function () {
   "use strict";
   const SVG = {
@@ -29,5 +29,5 @@
       el.innerHTML = get(el.getAttribute("data-icon"));
     });
   }
-  window.PhotonIcons = { get: get, apply: apply };
+  window.AperioIcons = { get: get, apply: apply };
 })();

@@ -11,17 +11,17 @@ SERVER_DIR = Path(__file__).resolve().parent.parent
 
 
 def data_dir() -> Path:
-    env = os.environ.get("PHOTON_DATA_DIR", "").strip()
+    env = os.environ.get("APERIO_DATA_DIR", "").strip()
     if env:
         return Path(env)
     return SERVER_DIR / "data"
 
 
 def db_path() -> Path:
-    env = os.environ.get("PHOTON_DB_PATH", "").strip()
+    env = os.environ.get("APERIO_DB_PATH", "").strip()
     if env:
         return Path(env)
-    return data_dir() / "photon.db"
+    return data_dir() / "aperio.db"
 
 
 def secret_path() -> Path:

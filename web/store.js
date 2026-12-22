@@ -1,7 +1,7 @@
 /* 本地存储封装：优先 localStorage，数据持久在本机 WebView 数据目录 */
 (function () {
   "use strict";
-  const PREFIX = "photon:";
+  const PREFIX = "aperio:";
   function read(key, fallback) {
     try {
       const raw = localStorage.getItem(PREFIX + key);
