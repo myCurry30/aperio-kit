@@ -1,0 +1,501 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>光圈儿工具箱</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="shell">
+  <!-- 标题栏：macOS 交通灯 + 拖拽区 -->
+  <header class="titlebar">
+    <div class="traffic">
+      <button class="tl close" id="btnClose" title="关闭到托盘"><span>×</span></button>
+      <button class="tl min" id="btnMin" title="最小化"><span>–</span></button>
+      <button class="tl max" id="btnMax" title="最大化/还原"><span>+</span></button>
+    </div>
+    <div class="title">光圈儿工具箱</div>
+    <div class="right">
+      <button class="icon-btn" id="btnSidebar" title="固定/取消固定侧栏展开" aria-label="固定侧栏">☰</button>
+    </div>
+  </header>
+
+  <div class="body">
+    <!-- 侧栏：默认折叠为图标，悬停展开到全宽并显示文字标签 -->
+    <aside class="sidebar collapsed" id="sidebar" aria-label="功能导航">
+      <div class="side-group">
+        <div class="side-group-head">
+          <span class="side-group-title">工具</span>
+          <span class="side-group-dot" id="groupDotTools" title="工具 · 6 项">6</span>
+        </div>
+        <button class="side-item active" data-tool="overview" data-icon="overview" title="总览 · 今日概览与快捷入口"><span class="ico" data-icon="overview"></span><span class="side-label">总览</span></button>
+        <button class="side-item" data-tool="lanxin" data-icon="lanxin" title="光圈儿聊天记录 · 轨迹与每日总结"><span class="ico" data-icon="lanxin"></span><span class="side-label">光圈儿聊天记录</span></button>
+        <button class="side-item" data-tool="todo" data-icon="todo" title="待办 · 任务清单与 AI 整理"><span class="ico" data-icon="todo"></span><span class="side-label">待办</span><span class="badge" id="todoBadge">0</span></button>
+        <button class="side-item" data-tool="notes" data-icon="notes" title="便签 · 随手记，自动保存"><span class="ico" data-icon="notes"></span><span class="side-label">便签</span></button>
+        <button class="side-item" data-tool="text" data-icon="text" title="文本工具 · JSON / 时间戳 / Base64"><span class="ico" data-icon="text"></span><span class="side-label">文本工具</span></button>
+        <button class="side-item" data-tool="timer" data-icon="timer" title="番茄钟 · 25 分钟专注"><span class="ico" data-icon="timer"></span><span class="side-label">番茄钟</span></button>
+      </div>
+
+      <div class="side-group">
+        <div class="side-group-head">
+          <span class="side-group-title">系统</span>
+          <span class="side-group-dot" id="groupDotSys" title="系统 · 1 项">1</span>
+        </div>
+        <button class="side-item" data-tool="settings" data-icon="settings" title="设置 · 快捷键 / 服务器 / AI / Agent"><span class="ico" data-icon="settings"></span><span class="side-label">设置</span></button>
+      </div>
+
+      <div class="side-spacer"></div>
+      <div class="side-foot">
+        <div class="side-status" id="statusLanxin" title="聊天服务状态"><span class="dot" id="dotLanxin"></span><span class="side-foot-text" id="txtLanxin">聊天服务未连接</span></div>
+        <div class="side-status" id="statusData" title="数据模式"><span class="dot" id="dotData"></span><span class="side-foot-text" id="txtData">本机数据 · v0.2.0</span></div>
+      </div>
+    </aside>
+
+    <!-- 主内容 -->
+    <main class="content">
+      <div class="page-head">
+        <div>
+          <h1 id="pageTitle">总览</h1>
+          <p class="sub" id="pageSub">轻量个人小工具箱 · 所有数据保存在本机</p>
+        </div>
+        <div class="actions" id="pageActions"></div>
+      </div>
+
+      <div class="pages" id="pages">
+        <!-- 总览 -->
+        <section class="page" id="page-overview">
+          <div class="cards">
+            <div class="card"><div class="num" id="ovToday">–</div><div class="lbl">今日聊天消息</div></div>
+            <div class="card"><div class="num" id="ovTodo">–</div><div class="lbl">未完成待办</div></div>
+            <div class="card"><div class="num" id="ovNotes">–</div><div class="lbl">便签数量</div></div>
+            <div class="card"><div class="num" id="ovTime">–</div><div class="lbl">可用工具</div></div>
+          </div>
+          <div class="panel">
+            <h2>快速打开</h2>
+            <div class="tool-grid" id="toolGrid"></div>
+          </div>
+          <div class="panel">
+            <div class="panel-title-row"><h2>最近变更</h2><button class="btn sm ghost" id="ovRefresh">刷新</button></div>
+            <div id="ovChanges" class="muted">连接服务器后，这里显示最近的本机与 Agent 改动记录，可逐条撤销。</div>
+          </div>
+        </section>
+
+        <!-- 光圈儿聊天记录（重制的工作台） -->
+        <section class="page hidden" id="page-lanxin">
+          <div class="lx-toolbar">
+            <span class="badge-status" id="lxHealth">检测中…</span>
+            <div class="seg" id="lxTabs">
+              <button data-lx="today" class="active">今天</button>
+              <button data-lx="history">聊天记录</button>
+              <button data-lx="summary">每日总结</button>
+              <button data-lx="wbsettings">工作台设置</button>
+            </div>
+            <span class="spacer"></span>
+            <button class="btn sm" id="lxRefresh" title="重新加载当前页">刷新</button>
+            <button class="btn sm" id="lxOpenExternal" title="在系统浏览器中打开旧版工作台">浏览器打开</button>
+          </div>
+
+          <!-- 空态 / 启动后端 -->
+          <div class="panel hidden" id="lxOffline">
+            <div class="lx-empty">
+              <div class="big-ico" data-icon="lanxin"></div>
+              <h3>正在连接聊天服务工作台…</h3>
+              <p>聊天轨迹与每日总结由本机 Python 服务工作台提供，默认地址 <span class="code" id="lxUrlText">http://127.0.0.1:8765</span>。数据目录与飞书配置保持不变。</p>
+              <div class="row" style="justify-content:center">
+                <button class="btn primary" id="lxStartBackend">启动工作台后端</button>
+                <button class="btn" id="lxRetryBackend">重试连接</button>
+              </div>
+              <p class="small" id="lxHint"></p>
+            </div>
+          </div>
+
+          <div class="lx-shell hidden" id="lxShell">
+            <div class="lx-side" id="lxSide">
+              <h3>日期</h3>
+              <div id="lxDates"><div class="small" style="padding:8px">加载中…</div></div>
+            </div>
+            <div class="lx-main">
+              <!-- 今天 -->
+              <div class="lx-pane" id="lxPaneToday">
+                <div class="lx-main-head">
+                  <span class="lx-title" id="lxTodayTitle">今天</span>
+                  <span class="badge-status" id="lxTodayStat">– 条消息 · – 个会话</span>
+                  <span class="spacer"></span>
+                  <input id="lxTodaySearch" placeholder="在当前日期消息中搜索…" style="border:1px solid var(--line-strong);border-radius:7px;padding:5px 9px;font-size:12px;background:rgba(255,255,255,0.86);outline:none;width:190px;user-select:text">
+                </div>
+                <div class="lx-main-body" id="lxTodayBody"></div>
+              </div>
+              <!-- 聊天记录（查询） -->
+              <div class="lx-pane hidden" id="lxPaneHistory">
+                <div class="lx-main-head">
+                  <span class="lx-title">聊天记录查询</span>
+                  <div class="chip-row" id="lxTimeChips">
+                    <button class="chip active" data-tf="" data-tt="">全天</button>
+                    <button class="chip" data-tf="06:00" data-tt="12:00">上午</button>
+                    <button class="chip" data-tf="12:00" data-tt="18:00">下午</button>
+                    <button class="chip" data-tf="18:00" data-tt="24:00">晚上</button>
+                    <button class="chip" data-tf="00:00" data-tt="06:00">凌晨</button>
+                  </div>
+                  <span class="spacer"></span>
+                </div>
+                <div class="lx-main-head" style="border-top:none">
+                  <select id="lxChatSelect" style="border:1px solid var(--line-strong);border-radius:7px;padding:5px 8px;font-size:12px;background:rgba(255,255,255,0.86);outline:none;max-width:160px"><option value="">全部会话</option></select>
+                  <input id="lxQueryInput" placeholder="关键词搜索…" style="border:1px solid var(--line-strong);border-radius:7px;padding:5px 9px;font-size:12px;background:rgba(255,255,255,0.86);outline:none;width:200px;user-select:text">
+                  <button class="btn sm primary" id="lxQueryBtn">搜索</button>
+                  <span class="small" id="lxQueryStat"></span>
+                </div>
+                <div class="lx-main-body" id="lxQueryBody"></div>
+              </div>
+              <!-- 每日总结 -->
+              <div class="lx-pane hidden" id="lxPaneSummary">
+                <div class="lx-main-head">
+                  <span class="lx-title" id="lxSumTitle">每日总结</span>
+                  <span class="summary-meta" id="lxSumMeta" style="margin:0"></span>
+                  <span class="spacer"></span>
+                  <button class="btn sm" id="lxSumTogglePreview">预览</button>
+                  <button class="btn sm primary" id="lxSumGen">AI 生成</button>
+                  <button class="btn sm" id="lxSumSave">保存</button>
+                  <button class="btn sm" id="lxSumPush">推送飞书</button>
+                </div>
+                <div class="lx-main-body" style="display:flex;flex-direction:column;gap:8px">
+                  <div class="small" id="lxSumInfo"></div>
+                  <textarea class="summary-editor" id="lxSumEditor" placeholder="该日期还没有总结。点击「AI 生成」按模板生成，或在这里直接撰写后保存。"></textarea>
+                  <div class="md-view hidden" id="lxSumPreview"></div>
+                </div>
+              </div>
+              <!-- 工作台设置 -->
+              <div class="lx-pane hidden" id="lxPaneWbSettings">
+                <div class="lx-main-head"><span class="lx-title">工作台设置</span><span class="small">模型 / 模板 / 飞书</span></div>
+                <div class="lx-main-body">
+                  <div class="lx-form-grid">
+                    <div class="panel">
+                      <h2>模型（OpenAI 兼容）</h2>
+                      <div class="field"><label>Base URL</label><input id="wbBaseUrl" placeholder="https://api.deepseek.com/v1"></div>
+                      <div class="field"><label>API Key（留空表示沿用已保存的密钥）</label><input id="wbApiKey" placeholder="已保存 ••••••••" autocomplete="off"></div>
+                      <div class="field"><label>模型名称</label><input id="wbModel" placeholder="deepseek-chat"></div>
+                      <div class="row tight" style="gap:10px">
+                        <div class="field" style="flex:1"><label>温度</label><input id="wbTemp" type="number" step="0.1" min="0" max="2" value="0.3"></div>
+                        <div class="field" style="flex:1"><label>最大 tokens</label><input id="wbMaxTok" type="number" value="2048"></div>
+                        <div class="field" style="flex:1"><label>超时（秒）</label><input id="wbTimeout" type="number" value="120"></div>
+                      </div>
+                      <div class="row"><button class="btn" id="wbTestLlm">测试模型连接</button><span class="small" id="wbLlmState"></span></div>
+                    </div>
+                    <div class="panel">
+                      <h2>飞书推送</h2>
+                      <div class="field"><label>App ID</label><input id="wbFsAppId"></div>
+                      <div class="field"><label>App Secret（留空沿用）</label><input id="wbFsSecret" type="password" autocomplete="off"></div>
+                      <div class="field"><label>父文件夹链接</label><input id="wbFsFolder" placeholder="https://feishu.cn/drive/folder/..."></div>
+                      <div class="field"><label>租户域名（可选）</label><input id="wbFsDomain"></div>
+                      <label style="display:flex;align-items:center;gap:8px;font-size:12px;color:var(--text-2)"><input type="checkbox" id="wbFsAuto"> 生成后自动推送</label>
+                      <div class="row"><button class="btn" id="wbTestFs">测试飞书连接</button><span class="small" id="wbFsState"></span></div>
+                      <div class="row" style="align-items:center">
+                        <span class="badge-status" id="wbOauthState">未授权</span>
+                        <button class="btn sm" id="wbOauthStart">用飞书身份授权</button>
+                        <button class="btn sm" id="wbOauthLogout">退出授权</button>
+                      </div>
+                      <div class="small" id="wbOauthHint" style="margin-top:6px"></div>
+                    </div>
+                    <div class="panel span-2">
+                      <h2>每日总结模板 <span class="hint">支持 {date} 占位符</span></h2>
+                      <textarea id="wbTemplate" style="width:100%;min-height:150px;border:1px solid var(--line-strong);border-radius:8px;padding:10px 12px;font-size:12.5px;line-height:1.7;background:rgba(255,255,255,0.86);outline:none;resize:vertical;user-select:text;font-family:var(--font)"></textarea>
+                      <div class="row">
+                        <button class="btn primary" id="wbSave">保存工作台设置</button>
+                        <span class="result-box" id="wbResult" style="flex:1;margin-top:0"></span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 待办 -->
+        <section class="page hidden" id="page-todo">
+          <div class="panel ai-box" id="aiBox">
+            <div class="panel-title-row">
+              <h2>AI 整理 <span class="hint">把随手写的一段话，整理成带截止与先后的待办</span></h2>
+              <button class="btn sm" id="aiToggleBtn">收起</button>
+            </div>
+            <div id="aiBody">
+              <textarea id="aiInput" placeholder="把一段话交给 AI，例如：明天下午三点前把周报发给老王；后天前把发票交给财务；报销到账后一周内记一笔。也可以直接写普通待办并点击「交给 AI 整理」。"></textarea>
+              <div class="row">
+                <select id="aiFolder" style="border:1px solid var(--line-strong);border-radius:7px;padding:5px 8px;font-size:12px;background:rgba(255,255,255,0.9);outline:none;max-width:180px"><option value="">根目录</option></select>
+                <button class="btn primary" id="aiSubmit">✦ 交给 AI 整理</button>
+                <span class="small" id="aiHint"></span>
+              </div>
+              <div id="aiJobs"></div>
+              <div id="aiConfirm" class="hidden" style="margin-top:10px"></div>
+            </div>
+          </div>
+          <div class="todo-add">
+            <input id="todoInput" placeholder="添加待办事项，回车确认…" autocomplete="off">
+            <button class="btn primary" id="todoAdd">添加</button>
+          </div>
+          <div class="row tight" style="margin-bottom:10px;align-items:center">
+            <div class="seg" id="todoFilter">
+              <button data-f="open" class="active">未完成</button>
+              <button data-f="all">全部</button>
+              <button data-f="done">已完成</button>
+            </div>
+            <span class="small" id="todoStats"></span>
+            <span class="spacer"></span>
+            <button class="btn sm ghost" id="todoUndoBtn" style="display:none">撤销上次变更</button>
+          </div>
+          <div class="todo-list" id="todoList"></div>
+        </section>
+
+        <!-- 便签 -->
+        <section class="page hidden" id="page-notes">
+          <div class="notes-layout">
+            <div class="notes-list" id="notesList"></div>
+            <div class="note-editor-wrap">
+              <input class="t-title-input" id="noteTitle" placeholder="便签标题">
+              <textarea id="noteBody" placeholder="写点什么…（自动保存）"></textarea>
+              <div class="note-toolbar">
+                <button class="btn primary" id="noteNew">新建便签</button>
+                <button class="btn danger" id="noteDelete">删除</button>
+                <span class="todo-meta" id="noteMeta"></span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 文本工具 -->
+        <section class="page hidden" id="page-text">
+          <div class="panel">
+            <h2>JSON 格式化 / 压缩</h2>
+            <textarea class="ta" id="jsonInput" placeholder='粘贴 JSON，例如 {"name":"光圈儿","ok":true}'></textarea>
+            <div class="row">
+              <button class="btn primary" id="jsonFormat">格式化</button>
+              <button class="btn" id="jsonMinify">压缩</button>
+              <button class="btn" id="jsonCopy">复制结果</button>
+            </div>
+            <div class="result-box" id="jsonResult"></div>
+          </div>
+          <div class="text-grid">
+            <div class="panel">
+              <h2>时间戳换算</h2>
+              <div class="field"><label>Unix 时间戳（秒或毫秒）/ 日期字符串</label><input id="tsInput" placeholder="例如 1734854400 或 2026-12-22 08:00:00"></div>
+              <div class="row">
+                <button class="btn" id="tsNow">填入当前时间</button>
+                <button class="btn primary" id="tsConvert">换算</button>
+              </div>
+              <div class="result-box" id="tsResult"></div>
+            </div>
+            <div class="panel">
+              <h2>Base64 编解码（UTF-8）</h2>
+              <textarea class="ta" id="b64Input" placeholder="输入文本或 Base64"></textarea>
+              <div class="row">
+                <button class="btn primary" id="b64Encode">编码</button>
+                <button class="btn" id="b64Decode">解码</button>
+              </div>
+              <div class="result-box" id="b64Result"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 番茄钟 -->
+        <section class="page hidden" id="page-timer">
+          <div class="panel timer-wrap">
+            <div class="timer-display" id="timerDisplay">25:00</div>
+            <div class="timer-state" id="timerState">专注 25 分钟</div>
+            <div class="row" style="justify-content:center">
+              <button class="btn primary" id="timerStart">开始</button>
+              <button class="btn" id="timerPause">暂停</button>
+              <button class="btn" id="timerReset">重置</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- 设置 -->
+        <section class="page hidden" id="page-settings">
+          <div class="settings-grid">
+            <!-- 全局快捷键 -->
+            <div class="panel">
+              <h2>全局快捷键</h2>
+              <div class="field">
+                <label>呼出 / 隐藏主窗（点击「录制」后按下新的组合键，Esc 取消）</label>
+                <div class="row tight">
+                  <div class="shortcut-display" id="scDisplay">Ctrl + Alt + Space</div>
+                  <button class="btn primary" id="scRecord">录制</button>
+                  <button class="btn" id="scReset">恢复默认</button>
+                </div>
+              </div>
+              <div class="row tight" style="align-items:center;gap:8px;margin-top:6px">
+                <label class="switch"><input type="checkbox" id="scEnabled" checked><span class="slider"></span></label>
+                <span class="muted">启用全局呼出快捷键</span>
+              </div>
+              <div class="result-box" id="scResult"></div>
+              <p class="sub" style="font-size:11.5px;margin-top:8px">组合键需包含至少一个修饰键（Ctrl / Alt / Shift / Win）或为 F1–F24 功能键。若被其他程序占用，会保留原快捷键并提示原因。</p>
+            </div>
+
+            <!-- 悬浮按钮 / 工具坞 -->
+            <div class="panel">
+              <h2>悬浮球与工具坞</h2>
+              <div class="row tight" style="align-items:center;gap:8px">
+                <label class="switch"><input type="checkbox" id="dockEnabled" checked><span class="slider"></span></label>
+                <span class="muted">显示桌面悬浮球（可按住拖动到屏幕任意一侧自动吸附）</span>
+              </div>
+              <div class="field" style="margin-top:10px">
+                <label>贴靠边缘</label>
+                <div class="seg" id="dockEdgeSeg">
+                  <button data-edge="left">左侧</button>
+                  <button data-edge="right" class="active">右侧</button>
+                </div>
+              </div>
+              <p class="sub" style="font-size:11.5px;margin-top:8px">点击悬浮球只展开功能图标列；鼠标悬停图标显示功能说明；点击图标进入对应功能。拖动悬浮球松手后自动吸附最近一侧并记住位置。</p>
+            </div>
+
+            <!-- 数据中心 / 服务器 -->
+            <div class="panel span-2">
+              <h2>数据中心 <span class="hint">服务器连接 · 数据存放服务器 · 多端同步（参考 NextTodo）</span></h2>
+              <div class="row tight" style="align-items:center;gap:8px;margin-bottom:8px">
+                <span class="badge-status" id="dsState">本机数据</span>
+                <span class="small" id="dsStateSub">待办、便签保存在本机 WebView 数据目录；连接服务器后统一存放在服务器。</span>
+              </div>
+              <div class="lx-form-grid">
+                <div>
+                  <div class="field"><label>服务器地址</label><input id="dsUrl" placeholder="http://127.0.0.1:8790"></div>
+                  <div class="field"><label>用户名</label><input id="dsUser" placeholder="例如 admin" autocomplete="username"></div>
+                  <div class="field"><label>密码</label><input id="dsPass" type="password" placeholder="首次注册后登录" autocomplete="current-password"></div>
+                  <div class="row">
+                    <button class="btn primary" id="dsLogin">连接并登录</button>
+                    <button class="btn" id="dsRegister">注册新账号</button>
+                    <button class="btn" id="dsTest">测试连接</button>
+                    <button class="btn danger hidden" id="dsDisconnect">断开服务器</button>
+                  </div>
+                  <div class="result-box" id="dsResult"></div>
+                </div>
+                <div>
+                  <p class="sub" style="font-size:12px">连接服务器后：待办与便签保存到服务器上的 SQLite（<span class="code">photon-server/data</span>），所有改动写入变更记录并可在「总览 → 最近变更」撤销。</p>
+                  <div class="field"><label>数据迁移</label><div class="muted" id="dsMigrateInfo">本机模式无需迁移。连接服务器后如本机有数据，可一键上传到服务器。</div></div>
+                  <div class="row">
+                    <button class="btn" id="dsMigrate" disabled>迁移本机数据到服务器</button>
+                    <button class="btn" id="dsDocs">查看服务器部署说明</button>
+                  </div>
+                  <p class="small" style="margin-top:8px">本机启动服务：在 <span class="code">photon-toolbox\server</span> 运行 <span class="code">run_server.bat</span>，或 <span class="code">python -m uvicorn app.main:app --port 8790</span>。</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Agent 接入 -->
+            <div class="panel">
+              <h2>Agent 接入 <span class="hint">MCP · HTTP 工具接口</span></h2>
+              <p class="sub" style="font-size:11.5px">连接服务器后可为 Agent 创建令牌（读写 / 只读），Agent 可通过 MCP（<span class="code">/mcp</span>）或 HTTP（<span class="code">/api/v1/tools</span>）管理待办与便签，所有改动可撤销。</p>
+              <div class="row">
+                <input id="agName" placeholder="令牌名称，如 Claude Code" style="flex:1;border:1px solid var(--line-strong);border-radius:8px;padding:7px 10px;font-size:12.5px;background:rgba(255,255,255,0.86);outline:none;user-select:text">
+                <select id="agScope" style="border:1px solid var(--line-strong);border-radius:8px;padding:7px 8px;font-size:12.5px;background:rgba(255,255,255,0.86);outline:none">
+                  <option value="write">读写</option>
+                  <option value="read">只读</option>
+                </select>
+                <button class="btn primary" id="agCreate">创建令牌</button>
+              </div>
+              <div id="agTokens" style="margin-top:10px"></div>
+              <div id="agSnippet" class="hidden" style="margin-top:8px">
+                <div class="code-block" id="agSnippetText"></div>
+                <div class="row"><button class="btn sm" id="agCopySnippet">复制接入指令</button><span class="small" id="agSnippetMsg"></span></div>
+              </div>
+            </div>
+
+            <!-- AI 整理模型配置 -->
+            <div class="panel">
+              <h2>AI 整理 <span class="hint">模型配置 · 用量</span></h2>
+              <div class="panel-title-row">
+                <span class="small" id="aiCfgState">本机模式：AI 整理需连接服务器（密钥与任务在服务器保存）。</span>
+                <button class="btn sm primary" id="aiCfgAdd" disabled>添加配置</button>
+              </div>
+              <div id="aiConfigs"></div>
+              <div class="row" style="margin-top:8px;align-items:center">
+                <span class="small" id="aiUsageSummary">近 30 天暂无调用</span>
+                <span class="spacer"></span>
+                <button class="btn sm" id="aiUsageBtn" disabled>调用记录</button>
+              </div>
+            </div>
+
+            <!-- 聊天工作台后端 -->
+            <div class="panel">
+              <h2>聊天工作台后端</h2>
+              <div class="field"><label>后端地址</label><input id="setLanxinUrl" value="http://127.0.0.1:8765"></div>
+              <div class="row">
+                <button class="btn primary" id="setSaveLanxin">保存</button>
+                <button class="btn" id="setTestLanxin">测试连接</button>
+              </div>
+              <div class="result-box" id="setLanxinResult"></div>
+              <p class="sub" style="font-size:11.5px;margin-top:10px">重制后的聊天工作台通过该地址调用现有的「光圈儿工作台」本地 API（聊天记录只读查询、每日总结与飞书配置），不再内嵌旧页面。</p>
+            </div>
+
+            <!-- 关于 / 本地数据 -->
+            <div class="panel">
+              <h2>关于与本地数据</h2>
+              <p class="sub" style="font-size:12px;line-height:1.7">光圈儿工具箱 v0.2.0 · Rust/Tauri 2 + 原生前端。待办、便签、设置在本机模式保存于 WebView 数据目录；聊天记录、每日总结、工作台模型/飞书配置仍保存在 <span class="code">lanxin-chat-reader</span> 项目目录。</p>
+              <div class="row">
+                <button class="btn" id="btnAbout">关于</button>
+                <button class="btn" id="btnCheckServer">检查服务器健康</button>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+</div>
+
+<!-- AI 配置编辑弹窗 -->
+<div class="modal-mask hidden" id="aiCfgModal">
+  <div class="modal">
+    <div class="modal-head"><h3 id="aiCfgModalTitle">添加模型配置</h3><button class="x" id="aiCfgClose">×</button></div>
+    <div class="modal-body">
+      <div class="field"><label>名称（可选，默认用服务商名）</label><input id="cfgName" placeholder="例如 DeepSeek"></div>
+      <div class="field"><label>服务商</label><select id="cfgProvider"><option value="deepseek">DeepSeek</option><option value="qwen">通义千问</option><option value="openai">OpenAI</option><option value="custom">自定义</option></select></div>
+      <div class="field"><label>接口地址（Base URL）</label><input id="cfgBaseUrl" placeholder="https://api.deepseek.com"></div>
+      <div class="field"><label>API Key（编辑时留空表示沿用原密钥）</label><input id="cfgApiKey" type="password" autocomplete="off" placeholder="sk-..."></div>
+      <div class="field"><label>模型</label><input id="cfgModel" placeholder="deepseek-chat"></div>
+      <div class="row tight" style="gap:10px">
+        <div class="field" style="flex:1"><label>思考程度</label><select id="cfgThinking"><option value="off">关闭（推荐）</option><option value="low">低</option><option value="high">高</option></select></div>
+        <div class="field" style="flex:1"><label>接口格式</label><select id="cfgFormat"><option value="chat">Chat Completions</option><option value="responses">Responses</option></select></div>
+      </div>
+      <div class="row tight" style="align-items:center;gap:8px">
+        <label class="switch"><input type="checkbox" id="cfgVision"><span class="slider"></span></label>
+        <span class="muted">模型支持图片（预留，用于识别图片附件）</span>
+      </div>
+      <div class="row">
+        <button class="btn" id="cfgTest">测试连接</button>
+        <button class="btn danger hidden" id="cfgDelete">删除配置</button>
+        <span class="spacer"></span>
+        <span class="small" id="cfgTestState"></span>
+      </div>
+      <div class="result-box" id="cfgTestResult"></div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn" id="aiCfgCancel">取消</button>
+      <button class="btn primary" id="aiCfgSave">保存</button>
+    </div>
+  </div>
+</div>
+
+<!-- 用量弹窗 -->
+<div class="modal-mask hidden" id="aiUsageModal">
+  <div class="modal">
+    <div class="modal-head"><h3>AI 调用记录 <span class="small" id="usageSummary"></span></h3><button class="x" id="aiUsageClose">×</button></div>
+    <div class="modal-body">
+      <div class="row tight" style="margin-bottom:8px">
+        <select id="usageDays" style="border:1px solid var(--line-strong);border-radius:7px;padding:4px 8px;font-size:12px"><option value="7">近 7 天</option><option value="30" selected>近 30 天</option><option value="90">近 90 天</option></select>
+        <select id="usageKind" style="border:1px solid var(--line-strong);border-radius:7px;padding:4px 8px;font-size:12px"><option value="">全部种类</option><option value="organize">AI 整理</option><option value="test">测试</option></select>
+      </div>
+      <div id="usageList"></div>
+    </div>
+    <div class="modal-foot"><button class="btn" id="aiUsageDone">关闭</button></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+<script src="icons.js"></script>
+<script src="store.js"></script>
+<script src="data.js"></script>
+<script src="app.js"></script>
+<script src="lanxin.js"></script>
+<script src="ai.js"></script>
+</body>
+</html>

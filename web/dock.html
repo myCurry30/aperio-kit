@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>光圈儿工具坞</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="dock-body">
+<div class="dock-root collapsed" id="dockRoot" data-edge="right">
+  <!-- 收起态：桌面悬浮球（可拖动换边） -->
+  <button class="dock-orb" id="dockOrb" title="光圈儿工具坞 · 点击展开功能图标，按住拖动可换边">
+    <svg viewBox="0 0 48 48" fill="none" aria-hidden="true">
+      <circle cx="24" cy="24" r="16.5" stroke="rgba(255,255,255,0.92)" stroke-width="3"/>
+      <circle cx="24" cy="24" r="7.5" fill="rgba(255,255,255,0.95)"/>
+      <path d="M24 7.5 L24 13 M24 35 L24 40.5 M7.5 24 L13 24 M35 24 L40.5 24" stroke="rgba(255,255,255,0.9)" stroke-width="2.4" stroke-linecap="round"/>
+      <circle cx="27.5" cy="20.5" r="2.2" fill="#0a84ff"/>
+    </svg>
+  </button>
+
+  <!-- 展开态：仅功能图标列 + 悬停说明卡 -->
+  <div class="dock-stack" id="dockStack">
+    <div class="dock-tip" id="dockTip" role="tooltip" aria-hidden="true">
+      <div class="dock-tip-head">
+        <span class="dock-tip-ico" id="dockTipIco"></span>
+        <div class="dock-tip-title">
+          <div class="dock-tip-name" id="dockTipName">功能</div>
+          <div class="dock-tip-sub" id="dockTipSub">说明</div>
+        </div>
+      </div>
+      <div class="dock-tip-desc" id="dockTipDesc"></div>
+      <div class="dock-tip-foot">点击打开</div>
+    </div>
+    <div class="dock-rail" id="dockRail" role="toolbar" aria-label="工具箱功能">
+      <button class="rail-btn" data-tool="lanxin" data-icon="lanxin" title="光圈儿聊天记录" aria-label="光圈儿聊天记录"></button>
+      <button class="rail-btn" data-tool="todo" data-icon="todo" title="待办" aria-label="待办"></button>
+      <button class="rail-btn" data-tool="notes" data-icon="notes" title="便签" aria-label="便签"></button>
+      <button class="rail-btn" data-tool="text" data-icon="text" title="文本工具" aria-label="文本工具"></button>
+      <button class="rail-btn" data-tool="timer" data-icon="timer" title="番茄钟" aria-label="番茄钟"></button>
+      <div class="rail-sep"></div>
+      <button class="rail-btn" data-tool="settings" data-icon="settings" title="设置" aria-label="设置"></button>
+    </div>
+  </div>
+</div>
+<script src="icons.js"></script>
+<script src="dock.js"></script>
+</body>
+</html>

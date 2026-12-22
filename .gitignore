@@ -1,0 +1,20 @@
+# Rust / Tauri 构建产物与自动生成内容
+/src-tauri/target/
+/src-tauri/gen/
+
+# Python 缓存与本机运行数据
+__pycache__/
+*.py[cod]
+/server/data/
+/server/tests/_tmp/
+*.db
+*.db-wal
+*.db-shm
+*.log
+
+# 本机配置 / 临时文件 / 系统文件
+.env
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
