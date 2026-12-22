@@ -97,7 +97,7 @@ cargo build --release        # 产物：target\release\aperio-kit.exe
 ## 设计语言（macOS 风）
 
 - 系统字体栈（SF Pro → Segoe UI Variable → Microsoft YaHei UI），圆角 8/12/16px
-- 标题栏红黄绿交通灯（关闭 = 隐藏到托盘 / 最小化 / 最大化）
+- 标题栏红黄绿交通灯（关闭 = 隐藏到托盘 / 最小化 = 隐藏到托盘 / 最大化）
 - 侧栏半透明折叠、蓝色选中态（`#0a84ff`）
 - 毛玻璃：窗口 Acrylic、工具坞 `backdrop-filter: blur(28px)`
 - 悬浮按钮：渐变蓝色圆球 + 光圈图形 + 呼吸光圈动画；展开态为贴边磨砂竖排图标列 + 悬停说明卡

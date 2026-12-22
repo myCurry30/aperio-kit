@@ -520,12 +520,10 @@ fn app_quit(app: AppHandle) {
     app.exit(0);
 }
 
-/// 最小化主窗
+/// 最小化到托盘（隐藏主窗）
 #[tauri::command]
 fn window_minimize(app: AppHandle) {
-    if let Some(win) = app.get_webview_window("main") {
-        let _ = win.minimize();
-    }
+    hide_main(&app);
 }
 
 /// 最大化 / 还原主窗
