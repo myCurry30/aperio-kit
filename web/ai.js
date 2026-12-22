@@ -36,8 +36,19 @@
   // ------------------------------------------------------------ 待办页：AI 整理框
   function setAiHint(text, err) {
     const el = $("aiHint");
+    if (!el) return;
     el.textContent = text || "";
     el.style.color = err ? "var(--ot-danger)" : "";
+    const input = $("aiInput");
+    if (input) {
+      if (err) {
+        input.setAttribute("aria-invalid", "true");
+        input.setAttribute("aria-describedby", "aiHint");
+      } else {
+        input.removeAttribute("aria-invalid");
+        input.removeAttribute("aria-describedby");
+      }
+    }
   }
 
   function fillFolders() {
@@ -87,9 +98,10 @@
       else if (status === "applied") extra = "已应用（" + (job.applied_count != null ? job.applied_count : n) + " 条）";
       else if (status === "failed") extra = job.error || "未知错误";
 
+      const statusIcon = status === "failed" ? "alert" : (status === "applied" ? "check" : "sparkle");
       row.innerHTML =
-        (busy ? '<div class="spinner"></div>' : '<div style="width:14px;flex:0 0 14px;text-align:center;font-size:13px">' +
-          (status === "failed" ? "⚠️" : (status === "applied" ? "✓" : "✨")) + "</div>") +
+        (busy ? '<div class="spinner" aria-hidden="true"></div>' : '<div class="job-ico' + (status === "failed" ? " is-err" : "") + '" aria-hidden="true">' +
+          (window.AperioIcons ? window.AperioIcons.get(statusIcon) : "") + "</div>") +
         '<div class="body"><div class="title">' + esc(jobStatusLabel(status)) +
         (job.folder_name ? ' · 分组：' + esc(job.folder_name) : "") +
         ' <span class="small" style="font-weight:400">' + esc(fmtDateTime(job.created_at)) + "</span></div>" +
@@ -123,9 +135,10 @@
       }
       if (!busy) {
         const del = document.createElement("button");
-        del.className = "btn sm ghost";
+        del.className = "btn sm ghost icon-only";
         del.title = "删除任务";
-        del.textContent = "✕";
+        del.setAttribute("aria-label", "删除 AI 整理任务");
+        del.innerHTML = window.AperioIcons ? window.AperioIcons.get("close") : "×";
         del.addEventListener("click", async () => {
           try {
             await D.deleteAiJob(job.id);
@@ -236,7 +249,8 @@
       const del = document.createElement("button");
       del.className = "s-del";
       del.title = "不添加此项";
-      del.textContent = "✕";
+      del.setAttribute("aria-label", "不添加此项");
+      del.innerHTML = window.AperioIcons ? window.AperioIcons.get("close") : "×";
       del.addEventListener("click", () => { d.checked = false; row.style.opacity = "0.45"; cb.checked = false; updateApplyBtn(); });
 
       row.appendChild(cb);
@@ -339,8 +353,7 @@
     if (!text) { $("aiInput").focus(); setAiHint("请先输入要整理的内容", true); return; }
     const folderId = $("aiFolder").value || "";
     const btn = $("aiSubmit");
-    btn.disabled = true;
-    btn.textContent = "提交中…";
+    UI.setBusy(btn, true, { busyText: "提交中…" });
     setAiHint("");
     try {
       const res = await D.createAiJob({ kind: "organize", text: text, folder_id: folderId });
@@ -357,8 +370,7 @@
       setAiHint(e.message || "提交失败", true);
       UI.toast("提交失败：" + (e.message || e), "err");
     } finally {
-      btn.disabled = false;
-      btn.textContent = "✦ 交给 AI 整理";
+      UI.setBusy(btn, false);
     }
   }
 
@@ -403,10 +415,11 @@
       renderJobs();
       renderConfirm();
       setAiHint("本机模式：AI 整理需先连接服务器（设置 → 数据中心）", true);
+      UI.setBusy($("aiSubmit"), false);
       $("aiSubmit").disabled = true;
       return;
     }
-    $("aiSubmit").disabled = false;
+    UI.setBusy($("aiSubmit"), false);
     if ($("aiHint").textContent.indexOf("本机模式") >= 0) setAiHint("");
     loadJobs().then(() => {
       const hasPending = state.jobs.some((j) => j.status === "waiting" || j.status === "running");
@@ -473,7 +486,7 @@
       const row = document.createElement("div");
       row.className = "cfg-row" + (c.id === state.activeConfigId ? " active" : "");
       row.style.cursor = "pointer";
-      row.innerHTML = '<span class="c-check">' + (c.id === state.activeConfigId ? "✓" : "") + '</span>' +
+      row.innerHTML = '<span class="c-check" aria-hidden="true">' + (c.id === state.activeConfigId && window.AperioIcons ? window.AperioIcons.get("check") : "") + '</span>' +
         '<div class="c-main"><div class="c-name">' + esc(c.name || providerName(c.provider)) +
         (c.has_api_key ? "" : ' <span class="badge-status err">未填 Key</span>') + '</div>' +
         '<div class="c-sub">' + esc(providerName(c.provider)) + ' · ' + esc(c.model || "未填模型") + ' · ' + esc(c.base_url || "") +
@@ -512,13 +525,35 @@
     $("cfgTestState").textContent = "";
     $("cfgTestResult").textContent = "";
     $("cfgTestResult").className = "result-box";
-    $("aiCfgModal").classList.remove("hidden");
-    $("cfgName").focus();
+    clearCfgErrors();
+    if (UI.openModal) UI.openModal($("aiCfgModal"), $("cfgName"));
+    else $("aiCfgModal").classList.remove("hidden");
   }
 
   function closeCfgModal() {
-    $("aiCfgModal").classList.add("hidden");
+    if (UI.closeModal) UI.closeModal($("aiCfgModal"));
+    else $("aiCfgModal").classList.add("hidden");
     state.editingConfigId = null;
+  }
+
+  function clearCfgErrors() {
+    ["cfgBaseUrl", "cfgModel"].forEach((id) => {
+      const el = $(id);
+      if (!el) return;
+      el.removeAttribute("aria-invalid");
+      el.removeAttribute("aria-describedby");
+    });
+  }
+
+  function markCfgError(id, msg) {
+    UI.setResult($("cfgTestResult"), msg, "err");
+    const el = $(id);
+    if (el) {
+      el.setAttribute("aria-invalid", "true");
+      el.setAttribute("aria-describedby", "cfgTestResult");
+      el.focus();
+    }
+    $("cfgTestResult").setAttribute("role", "alert");
   }
 
   function readCfgForm() {
@@ -540,10 +575,12 @@
     if (!isServer()) return;
     const body = readCfgForm();
     if (state.editingConfigId) body.id = state.editingConfigId;
-    if (!body.base_url) { UI.setResult($("cfgTestResult"), "请填写接口地址（Base URL）", "err"); return; }
-    if (!body.model) { UI.setResult($("cfgTestResult"), "请填写模型名称", "err"); return; }
+    clearCfgErrors();
+    if (!body.base_url) { markCfgError("cfgBaseUrl", "请填写接口地址（Base URL）"); return; }
+    if (!body.model) { markCfgError("cfgModel", "请填写模型名称"); return; }
     $("cfgTestState").textContent = "测试中…";
     $("cfgTest").disabled = true;
+    $("cfgTest").setAttribute("aria-busy", "true");
     try {
       const data = await D.aiTest(body);
       $("cfgTestState").textContent = "";
@@ -556,6 +593,8 @@
       UI.setResult($("cfgTestResult"), "连接失败：" + (e.message || e), "err");
     } finally {
       $("cfgTest").disabled = false;
+      $("cfgTest").removeAttribute("aria-busy");
+      $("cfgTestState").setAttribute("role", "status");
     }
   }
 
@@ -563,8 +602,10 @@
     if (!isServer()) return;
     const body = readCfgForm();
     if (!body.name) body.name = providerName(body.provider);
-    if (!body.base_url) { UI.setResult($("cfgTestResult"), "请填写接口地址（Base URL）", "err"); return; }
-    if (!body.model) { UI.setResult($("cfgTestResult"), "请填写模型名称", "err"); return; }
+    clearCfgErrors();
+    if (!body.base_url) { markCfgError("cfgBaseUrl", "请填写接口地址（Base URL）"); return; }
+    if (!body.model) { markCfgError("cfgModel", "请填写模型名称"); return; }
+    UI.setBusy($("aiCfgSave"), true, { busyText: "保存中…" });
     const configs = state.configs.map((c) => Object.assign({}, c));
     if (state.editingConfigId) {
       const idx = configs.findIndex((c) => c.id === state.editingConfigId);
@@ -598,6 +639,8 @@
       setCfgState("");
     } catch (e) {
       UI.setResult($("cfgTestResult"), "保存失败：" + (e.message || e), "err");
+    } finally {
+      UI.setBusy($("aiCfgSave"), false);
     }
   }
 
@@ -684,8 +727,14 @@
   }
 
   function openUsageModal() {
-    $("aiUsageModal").classList.remove("hidden");
+    if (UI.openModal) UI.openModal($("aiUsageModal"));
+    else $("aiUsageModal").classList.remove("hidden");
     loadUsageList();
+  }
+
+  function closeUsageModal() {
+    if (UI.closeModal) UI.closeModal($("aiUsageModal"));
+    else $("aiUsageModal").classList.add("hidden");
   }
 
   // ------------------------------------------------------------ 事件绑定
@@ -709,14 +758,14 @@
     $("cfgProvider").addEventListener("change", onProviderChange);
 
     $("aiUsageBtn").addEventListener("click", openUsageModal);
-    $("aiUsageClose").addEventListener("click", () => $("aiUsageModal").classList.add("hidden"));
-    $("aiUsageDone").addEventListener("click", () => $("aiUsageModal").classList.add("hidden"));
+    $("aiUsageClose").addEventListener("click", closeUsageModal);
+    $("aiUsageDone").addEventListener("click", closeUsageModal);
     $("usageDays").addEventListener("change", loadUsageList);
     $("usageKind").addEventListener("change", loadUsageList);
 
     document.addEventListener("mousedown", (e) => {
       if (e.target === $("aiCfgModal")) closeCfgModal();
-      if (e.target === $("aiUsageModal")) $("aiUsageModal").classList.add("hidden");
+      if (e.target === $("aiUsageModal")) closeUsageModal();
     });
   }
 

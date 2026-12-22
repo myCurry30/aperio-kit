@@ -18,10 +18,100 @@
   function toast(msg, kind) {
     const el = $("toast");
     if (!el) return;
+    el.setAttribute("role", kind === "err" ? "alert" : "status");
     el.textContent = msg;
     el.className = "toast show " + (kind || "");
     clearTimeout(toast._t);
     toast._t = setTimeout(() => el.classList.remove("show"), 2600);
+  }
+
+  // ---------------- 弹窗可访问性：焦点进入 / 陷阱 / 归还 / Esc 关闭 ----------------
+  const modalStack = [];
+  const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
+  function focusablesIn(root) {
+    if (!root) return [];
+    return Array.prototype.filter.call(root.querySelectorAll(FOCUSABLE), (el) => {
+      return el.offsetWidth > 0 || el.offsetHeight > 0 || el.getClientRects().length > 0;
+    });
+  }
+
+  function openModal(mask, focusEl) {
+    if (!mask) return;
+    if (modalStack.indexOf(mask) < 0) {
+      mask._prevFocus = document.activeElement;
+      modalStack.push(mask);
+    }
+    mask.classList.remove("hidden");
+    const dlg = mask.querySelector(".modal") || mask;
+    const target = focusEl || (dlg.querySelector("input:not([type=checkbox]):not([disabled]), select:not([disabled]), textarea:not([disabled])") || dlg);
+    if (target && target.focus) target.focus();
+  }
+
+  function closeModal(mask) {
+    if (!mask) return;
+    const wasOpen = !mask.classList.contains("hidden") || modalStack.indexOf(mask) >= 0;
+    mask.classList.add("hidden");
+    const i = modalStack.indexOf(mask);
+    if (i >= 0) modalStack.splice(i, 1);
+    const prev = mask._prevFocus;
+    mask._prevFocus = null;
+    if (wasOpen && prev && prev.focus && document.contains(prev)) {
+      try { prev.focus(); } catch (e) { /* ignore */ }
+    }
+  }
+
+  function closeTopModal() {
+    if (!modalStack.length) return false;
+    closeModal(modalStack[modalStack.length - 1]);
+    return true;
+  }
+
+  function modalOpen() {
+    return modalStack.length > 0;
+  }
+
+  function trapModalTab(e) {
+    if (!modalStack.length) return false;
+    const top = modalStack[modalStack.length - 1];
+    const dlg = top.querySelector(".modal") || top;
+    const list = focusablesIn(dlg);
+    if (!list.length) { e.preventDefault(); if (dlg.focus) dlg.focus(); return true; }
+    const first = list[0], last = list[list.length - 1];
+    const active = document.activeElement;
+    if (!dlg.contains(active)) { e.preventDefault(); (e.shiftKey ? last : first).focus(); return true; }
+    if (e.shiftKey && active === first) { e.preventDefault(); last.focus(); return true; }
+    if (!e.shiftKey && active === last) { e.preventDefault(); first.focus(); return true; }
+    return false;
+  }
+
+  // ---------------- 异步按钮状态 ----------------
+  function setBusy(btn, busy, opts) {
+    if (!btn) return;
+    const o = opts || {};
+    const label = btn.querySelector(".btn-label");
+    if (busy) {
+      if (btn._idleHtml == null) {
+        btn._idleHtml = label ? label.innerHTML : btn.innerHTML;
+        btn._idleLabel = label ? label.textContent : "";
+      }
+      btn.disabled = true;
+      btn.setAttribute("aria-busy", "true");
+      if (o.busyText) {
+        if (label) label.textContent = o.busyText;
+        else btn.textContent = o.busyText;
+      }
+    } else {
+      btn.disabled = false;
+      btn.removeAttribute("aria-busy");
+      if (btn._idleHtml != null) {
+        const idle = btn._idleHtml;
+        btn._idleHtml = null;
+        if (label) label.innerHTML = idle;
+        else btn.innerHTML = idle;
+      }
+      if (I) I.apply(btn);
+    }
   }
 
   function esc(s) {
@@ -282,6 +372,7 @@
   function updateBadges() {
     const open = D.tasks().filter((t) => !t.done).length;
     $("todoBadge").textContent = String(open);
+    $("todoBadge").setAttribute("aria-hidden", "true");
   }
 
   // ---------------- 总览 ----------------
@@ -409,7 +500,13 @@
     const all = D.tasks();
     const openCount = all.filter((t) => !t.done).length;
     $("todoBadge").textContent = String(openCount);
+    $("todoBadge").setAttribute("aria-hidden", "true");
     $("todoStats").textContent = openCount + " 项未完成 · " + (all.length - openCount) + " 项已完成";
+    const live = $("todoLive");
+    if (live) {
+      const phrase = openCount + " 项未完成待办";
+      if (live.textContent !== phrase) live.textContent = phrase;
+    }
 
     let list;
     if (todoFilterMode === "open") list = all.filter((t) => !t.done);
@@ -420,12 +517,18 @@
     box.innerHTML = "";
     if (!list.length) {
       const empty = document.createElement("div");
-      empty.className = "panel";
-      empty.style.textAlign = "center";
-      empty.style.color = "var(--ot-muted)";
-      empty.style.fontSize = "12.5px";
-      empty.textContent = todoFilterMode === "open" ? "还没有未完成的待办，添加一条，或在上面把一段话交给 AI 整理。"
+      empty.className = "empty-state";
+      const text = document.createElement("p");
+      text.textContent = todoFilterMode === "open" ? "还没有未完成的待办，添加一条，或在上面把一段话交给 AI 整理。"
         : (todoFilterMode === "done" ? "还没有已完成的待办。" : "还没有待办，添加一条吧。");
+      empty.appendChild(text);
+      if (todoFilterMode !== "done") {
+        const act = document.createElement("button");
+        act.className = "btn sm";
+        act.textContent = "添加一条待办";
+        act.addEventListener("click", () => { $("todoInput").focus(); });
+        empty.appendChild(act);
+      }
       box.appendChild(empty);
     }
     list.forEach((t) => {
@@ -485,7 +588,8 @@
       const del = document.createElement("button");
       del.className = "del";
       del.title = "删除";
-      del.textContent = "✕";
+      del.setAttribute("aria-label", "删除待办：" + (t.title || ""));
+      del.innerHTML = I ? I.get("close") : "×";
       del.addEventListener("click", async () => {
         try {
           await D.deleteTask(t.id);
@@ -546,7 +650,7 @@
     const box = $("notesList");
     box.innerHTML = "";
     if (!notes.length) {
-    box.innerHTML = '<div style="padding:12px;font-size:12px;color:var(--ot-muted)">暂无便签，点击右侧「新建便签」开始。</div>';
+      box.appendChild(noteEmptyState());
       return;
     }
     notes.forEach((n) => {
@@ -559,8 +663,22 @@
         if (noteDirty) flushNoteSave();
         loadNote(n.id);
       });
-      box.appendChild(row);
+    box.appendChild(row);
     });
+  }
+
+  function noteEmptyState() {
+    const wrap = document.createElement("div");
+    wrap.className = "empty-state empty-state-inline";
+    const text = document.createElement("p");
+    text.textContent = "暂无便签，从第一条随手记开始。";
+    const act = document.createElement("button");
+    act.className = "btn sm";
+    act.textContent = "新建便签";
+    act.addEventListener("click", () => newNote());
+    wrap.appendChild(text);
+    wrap.appendChild(act);
+    return wrap;
   }
 
   function loadNote(id) {
@@ -584,7 +702,9 @@
     if (!notes.length) {
       activeNoteId = null;
       noteDirty = false;
-    $("notesList").innerHTML = '<div style="padding:12px;font-size:12px;color:var(--ot-muted)">暂无便签，点击右侧「新建便签」开始。</div>';
+      const nlist = $("notesList");
+      nlist.innerHTML = "";
+      nlist.appendChild(noteEmptyState());
       $("noteTitle").value = "";
       $("noteBody").value = "";
       $("noteMeta").textContent = "";
@@ -1285,6 +1405,11 @@
         applyShortcut(r.accel);
         return;
       }
+      // 弹窗打开时：Tab 焦点陷阱 + Esc 关闭栈顶弹窗
+      if (modalOpen()) {
+        if (e.key === "Tab") { trapModalTab(e); return; }
+        if (e.key === "Escape") { e.preventDefault(); closeTopModal(); return; }
+      }
       // 页面内快捷键：Alt+1 … Alt+7 对应侧栏工具顺序（忽略 AltGr 组合）
       if (e.altKey && !e.ctrlKey && !e.metaKey && !e.shiftKey && !e.repeat) {
         const m = /^Digit([1-7])$/.exec(e.code || "");
@@ -1307,8 +1432,6 @@
       if (e.key === "Escape" && currentTool !== "overview") {
         const tag = (e.target && e.target.tagName || "").toLowerCase();
         if (tag === "input" || tag === "textarea" || tag === "select") return;
-        const m1 = $("aiCfgModal"), m2 = $("aiUsageModal");
-        if ((m1 && !m1.classList.contains("hidden")) || (m2 && !m2.classList.contains("hidden"))) return;
         showTool("overview");
       }
     });
@@ -1393,6 +1516,8 @@
     fmtTime: fmtTime, fmtDateTime: fmtDateTime, fmtDateShort: fmtDateShort,
     getLanxinUrl: getLanxinUrl, refreshLanxinStatus: refreshLanxinStatus, setLanxinFoot: setLanxinFoot,
     renderTodos: renderTodos, renderOverview: renderOverview, showTool: showTool,
+    openModal: openModal, closeModal: closeModal, closeTopModal: closeTopModal, modalOpen: modalOpen,
+    setBusy: setBusy,
     currentTool: function () { return currentTool; },
   };
 

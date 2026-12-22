@@ -8,6 +8,7 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
+<a class="skip-link" href="#mainContent">跳到主要内容</a>
 <div class="shell">
   <!-- 顶栏：极简，画布同色；左侧品牌，中间拖拽区，右侧窗口按钮 -->
   <header class="titlebar">
@@ -26,7 +27,7 @@
 
   <div class="body">
     <!-- 侧栏：直接坐在画布上；边缘圆形按钮折叠为图标栏 -->
-    <aside class="sidebar" id="sidebar" aria-label="功能导航">
+    <nav class="sidebar" id="sidebar" aria-label="功能导航">
       <button class="side-toggle" id="btnSidebar" title="折叠/展开侧栏" aria-label="折叠或展开侧栏"><span data-icon="panel"></span></button>
       <div class="side-group">
         <div class="side-group-head">
@@ -34,7 +35,7 @@
         </div>
         <button class="side-item active" data-tool="overview" data-icon="overview" data-key="Alt+1" data-tip="今日概览与快捷入口" aria-label="总览：今日概览与快捷入口"><span class="ico" data-icon="overview"></span><span class="side-label">总览</span></button>
         <button class="side-item" data-tool="lanxin" data-icon="lanxin" data-key="Alt+2" data-tip="聊天轨迹 · 每日总结 · 飞书推送" aria-label="光圈儿聊天记录：聊天轨迹、每日总结、飞书推送"><span class="ico" data-icon="lanxin"></span><span class="side-label">光圈儿聊天记录</span></button>
-        <button class="side-item" data-tool="todo" data-icon="todo" data-key="Alt+3" data-tip="任务清单与 AI 整理" aria-label="待办：任务清单与 AI 整理"><span class="ico" data-icon="todo"></span><span class="side-label">待办</span><span class="badge" id="todoBadge">0</span></button>
+        <button class="side-item" data-tool="todo" data-icon="todo" data-key="Alt+3" data-tip="任务清单与 AI 整理" aria-label="待办：任务清单与 AI 整理"><span class="ico" data-icon="todo"></span><span class="side-label">待办</span><span class="badge" id="todoBadge" aria-hidden="true">0</span></button>
         <button class="side-item" data-tool="notes" data-icon="notes" data-key="Alt+4" data-tip="随手记，自动保存" aria-label="便签：随手记，自动保存"><span class="ico" data-icon="notes"></span><span class="side-label">便签</span></button>
         <button class="side-item" data-tool="text" data-icon="text" data-key="Alt+5" data-tip="JSON 格式化 · 时间戳换算 · Base64" aria-label="文本工具：JSON 格式化、时间戳换算、Base64"><span class="ico" data-icon="text"></span><span class="side-label">文本工具</span></button>
         <button class="side-item" data-tool="timer" data-icon="timer" data-key="Alt+6" data-tip="25 分钟专注" aria-label="番茄钟：25 分钟专注"><span class="ico" data-icon="timer"></span><span class="side-label">番茄钟</span></button>
@@ -52,7 +53,7 @@
         <div class="side-status" id="statusLanxin" data-tip-status="1" aria-label="聊天服务未连接"><span class="dot" id="dotLanxin"></span><span class="side-foot-text" id="txtLanxin">聊天服务未连接</span></div>
         <div class="side-status" id="statusData" data-tip-status="1" aria-label="本机数据 · v0.2.0"><span class="dot" id="dotData"></span><span class="side-foot-text" id="txtData">本机数据 · v0.2.0</span></div>
       </div>
-    </aside>
+    </nav>
 
     <!-- 侧栏收起后的悬停提示：名称 + 快捷键 + 一句描述 -->
     <div class="side-tip" id="sideTip" role="tooltip" aria-hidden="true">
@@ -64,7 +65,7 @@
     </div>
 
     <!-- 主内容 -->
-    <main class="content">
+    <main class="content" id="mainContent" tabindex="-1">
       <div class="page-head day" id="pageHead">
         <div class="page-head-main">
           <h1 id="pageTitle">总览</h1>
@@ -134,7 +135,7 @@
                   <span class="lx-title" id="lxTodayTitle">今天</span>
                   <span class="badge-status" id="lxTodayStat">– 条消息 · – 个会话</span>
                   <span class="spacer"></span>
-                  <input id="lxTodaySearch" class="input sm" placeholder="在当前日期消息中搜索…">
+                  <input id="lxTodaySearch" class="input sm" placeholder="在当前日期消息中搜索…" aria-label="在当前日期消息中搜索">
                 </div>
                 <div class="lx-main-body" id="lxTodayBody"></div>
               </div>
@@ -152,8 +153,8 @@
                   <span class="spacer"></span>
                 </div>
                 <div class="lx-main-head" style="border-top:none">
-                  <select id="lxChatSelect" class="select sm"><option value="">全部会话</option></select>
-                  <input id="lxQueryInput" class="input sm" placeholder="关键词搜索…">
+                  <select id="lxChatSelect" class="select sm" aria-label="选择会话"><option value="">全部会话</option></select>
+                  <input id="lxQueryInput" class="input sm" placeholder="关键词搜索…" aria-label="关键词搜索">
                   <button class="btn sm primary" id="lxQueryBtn">搜索</button>
                   <span class="small" id="lxQueryStat"></span>
                 </div>
@@ -172,7 +173,7 @@
                 </div>
                 <div class="lx-main-body" style="display:flex;flex-direction:column;gap:8px">
                   <div class="small" id="lxSumInfo"></div>
-                  <textarea class="summary-editor" id="lxSumEditor" placeholder="该日期还没有总结。点击「AI 生成」按模板生成，或在这里直接撰写后保存。"></textarea>
+                  <textarea class="summary-editor" id="lxSumEditor" aria-label="每日总结内容" placeholder="该日期还没有总结。点击「AI 生成」按模板生成，或在这里直接撰写后保存。"></textarea>
                   <div class="md-view hidden" id="lxSumPreview"></div>
                 </div>
               </div>
@@ -183,22 +184,22 @@
                   <div class="lx-form-grid">
                     <div class="panel">
                       <h2>模型（OpenAI 兼容）</h2>
-                      <div class="field"><label>Base URL</label><input id="wbBaseUrl" placeholder="https://api.deepseek.com/v1"></div>
-                      <div class="field"><label>API Key（留空表示沿用已保存的密钥）</label><input id="wbApiKey" placeholder="已保存 ••••••••" autocomplete="off"></div>
-                      <div class="field"><label>模型名称</label><input id="wbModel" placeholder="deepseek-chat"></div>
+                      <div class="field"><label for="wbBaseUrl">Base URL</label><input id="wbBaseUrl" placeholder="https://api.deepseek.com/v1"></div>
+                      <div class="field"><label for="wbApiKey">API Key（留空表示沿用已保存的密钥）</label><input id="wbApiKey" placeholder="已保存 ••••••••" autocomplete="off"></div>
+                      <div class="field"><label for="wbModel">模型名称</label><input id="wbModel" placeholder="deepseek-chat"></div>
                       <div class="row tight" style="gap:10px">
-                        <div class="field" style="flex:1"><label>温度</label><input id="wbTemp" type="number" step="0.1" min="0" max="2" value="0.3"></div>
-                        <div class="field" style="flex:1"><label>最大 tokens</label><input id="wbMaxTok" type="number" value="2048"></div>
-                        <div class="field" style="flex:1"><label>超时（秒）</label><input id="wbTimeout" type="number" value="120"></div>
+                        <div class="field" style="flex:1"><label for="wbTemp">温度</label><input id="wbTemp" type="number" step="0.1" min="0" max="2" value="0.3"></div>
+                        <div class="field" style="flex:1"><label for="wbMaxTok">最大 tokens</label><input id="wbMaxTok" type="number" value="2048"></div>
+                        <div class="field" style="flex:1"><label for="wbTimeout">超时（秒）</label><input id="wbTimeout" type="number" value="120"></div>
                       </div>
                       <div class="row"><button class="btn" id="wbTestLlm">测试模型连接</button><span class="small" id="wbLlmState"></span></div>
                     </div>
                     <div class="panel">
                       <h2>飞书推送</h2>
-                      <div class="field"><label>App ID</label><input id="wbFsAppId"></div>
-                      <div class="field"><label>App Secret（留空沿用）</label><input id="wbFsSecret" type="password" autocomplete="off"></div>
-                      <div class="field"><label>父文件夹链接</label><input id="wbFsFolder" placeholder="https://feishu.cn/drive/folder/..."></div>
-                      <div class="field"><label>租户域名（可选）</label><input id="wbFsDomain"></div>
+                      <div class="field"><label for="wbFsAppId">App ID</label><input id="wbFsAppId"></div>
+                      <div class="field"><label for="wbFsSecret">App Secret（留空沿用）</label><input id="wbFsSecret" type="password" autocomplete="off"></div>
+                      <div class="field"><label for="wbFsFolder">父文件夹链接</label><input id="wbFsFolder" placeholder="https://feishu.cn/drive/folder/..."></div>
+                      <div class="field"><label for="wbFsDomain">租户域名（可选）</label><input id="wbFsDomain"></div>
                       <label class="check-label"><input type="checkbox" id="wbFsAuto"> 生成后自动推送</label>
                       <div class="row"><button class="btn" id="wbTestFs">测试飞书连接</button><span class="small" id="wbFsState"></span></div>
                       <div class="row" style="align-items:center">
@@ -210,7 +211,7 @@
                     </div>
                     <div class="panel span-2">
                       <h2>每日总结模板 <span class="hint">支持 {date} 占位符</span></h2>
-                      <textarea id="wbTemplate" class="textarea"></textarea>
+                      <textarea id="wbTemplate" class="textarea" aria-label="每日总结模板"></textarea>
                       <div class="row">
                         <button class="btn primary" id="wbSave">保存工作台设置</button>
                         <span class="result-box" id="wbResult" style="flex:1;margin-top:0"></span>
@@ -231,10 +232,10 @@
               <button class="btn sm" id="aiToggleBtn">收起</button>
             </div>
             <div id="aiBody">
-              <textarea id="aiInput" placeholder="把一段话交给 AI，例如：明天下午三点前把周报发给老王；后天前把发票交给财务；报销到账后一周内记一笔。也可以直接写普通待办并点击「交给 AI 整理」。"></textarea>
+              <textarea id="aiInput" aria-label="交给 AI 整理的一段话" placeholder="把一段话交给 AI，例如：明天下午三点前把周报发给老王；后天前把发票交给财务；报销到账后一周内记一笔。也可以直接写普通待办并点击「交给 AI 整理」。"></textarea>
               <div class="row">
-                <select id="aiFolder" class="select sm"><option value="">根目录</option></select>
-                <button class="btn primary" id="aiSubmit">✦ 交给 AI 整理</button>
+                <select id="aiFolder" class="select sm" aria-label="目标分组"><option value="">根目录</option></select>
+                <button class="btn primary" id="aiSubmit"><span class="btn-ico" data-icon="sparkle" aria-hidden="true"></span><span class="btn-label">交给 AI 整理</span></button>
                 <span class="small" id="aiHint"></span>
               </div>
               <div id="aiJobs"></div>
@@ -242,7 +243,7 @@
             </div>
           </div>
           <div class="todo-add">
-            <input id="todoInput" placeholder="添加待办事项，回车确认…" autocomplete="off">
+            <input id="todoInput" placeholder="添加待办事项，回车确认…" autocomplete="off" aria-label="添加待办事项">
             <button class="btn primary" id="todoAdd">添加</button>
           </div>
           <div class="row tight" style="margin-bottom:10px;align-items:center">
@@ -263,8 +264,8 @@
           <div class="notes-layout">
             <div class="notes-list" id="notesList"></div>
             <div class="note-editor-wrap">
-              <input class="t-title-input" id="noteTitle" placeholder="便签标题">
-              <textarea id="noteBody" placeholder="写点什么…（自动保存）"></textarea>
+              <input class="n-title-input" id="noteTitle" placeholder="便签标题" aria-label="便签标题">
+              <textarea id="noteBody" placeholder="写点什么…（自动保存）" aria-label="便签正文"></textarea>
               <div class="note-toolbar">
                 <button class="btn primary" id="noteNew">新建便签</button>
                 <button class="btn danger" id="noteDelete">删除</button>
@@ -278,7 +279,7 @@
         <section class="page hidden" id="page-text">
           <div class="panel">
             <h2>JSON 格式化 / 压缩</h2>
-            <textarea class="ta" id="jsonInput" placeholder='粘贴 JSON，例如 {"name":"光圈儿","ok":true}'></textarea>
+            <textarea class="ta" id="jsonInput" aria-label="JSON 输入" placeholder='粘贴 JSON，例如 {"name":"光圈儿","ok":true}'></textarea>
             <div class="row">
               <button class="btn primary" id="jsonFormat">格式化</button>
               <button class="btn" id="jsonMinify">压缩</button>
@@ -289,7 +290,7 @@
           <div class="text-grid">
             <div class="panel">
               <h2>时间戳换算</h2>
-              <div class="field"><label>Unix 时间戳（秒或毫秒）/ 日期字符串</label><input id="tsInput" placeholder="例如 1734854400 或 2026-12-22 08:00:00"></div>
+              <div class="field"><label for="tsInput">Unix 时间戳（秒或毫秒）/ 日期字符串</label><input id="tsInput" placeholder="例如 1734854400 或 2026-12-22 08:00:00"></div>
               <div class="row">
                 <button class="btn" id="tsNow">填入当前时间</button>
                 <button class="btn primary" id="tsConvert">换算</button>
@@ -298,7 +299,7 @@
             </div>
             <div class="panel">
               <h2>Base64 编解码（UTF-8）</h2>
-              <textarea class="ta" id="b64Input" placeholder="输入文本或 Base64"></textarea>
+              <textarea class="ta" id="b64Input" placeholder="输入文本或 Base64" aria-label="Base64 输入"></textarea>
               <div class="row">
                 <button class="btn primary" id="b64Encode">编码</button>
                 <button class="btn" id="b64Decode">解码</button>
@@ -328,7 +329,7 @@
             <div class="panel">
               <h2>全局快捷键</h2>
               <div class="field">
-                <label>呼出 / 隐藏主窗（点击「录制」后按下新的组合键，Esc 取消）</label>
+                <span class="flabel">呼出 / 隐藏主窗（点击「录制」后按下新的组合键，Esc 取消）</span>
                 <div class="row tight">
                   <div class="shortcut-display" id="scDisplay">Ctrl + Alt + Space</div>
                   <button class="btn primary" id="scRecord">录制</button>
@@ -336,7 +337,7 @@
                 </div>
               </div>
               <div class="row tight" style="align-items:center;gap:8px;margin-top:6px">
-                <label class="switch"><input type="checkbox" id="scEnabled" checked><span class="slider"></span></label>
+                <label class="switch"><input type="checkbox" id="scEnabled" checked aria-label="启用全局呼出快捷键"><span class="slider"></span></label>
                 <span class="muted">启用全局呼出快捷键</span>
               </div>
               <div class="result-box" id="scResult"></div>
@@ -348,11 +349,11 @@
             <div class="panel">
               <h2>悬浮球与工具坞</h2>
               <div class="row tight" style="align-items:center;gap:8px">
-                <label class="switch"><input type="checkbox" id="dockEnabled" checked><span class="slider"></span></label>
+                <label class="switch"><input type="checkbox" id="dockEnabled" checked aria-label="显示桌面悬浮球"><span class="slider"></span></label>
                 <span class="muted">显示桌面悬浮球（可按住拖动到屏幕任意一侧自动吸附）</span>
               </div>
               <div class="field" style="margin-top:10px">
-                <label>贴靠边缘</label>
+                <span class="flabel">贴靠边缘</span>
                 <div class="seg" id="dockEdgeSeg">
                   <button data-edge="left">左侧</button>
                   <button data-edge="right" class="active">右侧</button>
@@ -370,9 +371,9 @@
               </div>
               <div class="lx-form-grid">
                 <div>
-                  <div class="field"><label>服务器地址</label><input id="dsUrl" placeholder="http://127.0.0.1:8790"></div>
-                  <div class="field"><label>用户名</label><input id="dsUser" placeholder="例如 admin" autocomplete="username"></div>
-                  <div class="field"><label>密码</label><input id="dsPass" type="password" placeholder="首次注册后登录" autocomplete="current-password"></div>
+                  <div class="field"><label for="dsUrl">服务器地址</label><input id="dsUrl" placeholder="http://127.0.0.1:8790"></div>
+                  <div class="field"><label for="dsUser">用户名</label><input id="dsUser" placeholder="例如 admin" autocomplete="username"></div>
+                  <div class="field"><label for="dsPass">密码</label><input id="dsPass" type="password" placeholder="首次注册后登录" autocomplete="current-password"></div>
                   <div class="row">
                     <button class="btn primary" id="dsLogin">连接并登录</button>
                     <button class="btn" id="dsRegister">注册新账号</button>
@@ -383,7 +384,7 @@
                 </div>
                 <div>
                   <p class="sub" style="font-size:12px">连接服务器后：待办与便签保存到服务器上的 SQLite（<span class="code">aperio-server/data</span>），所有改动写入变更记录并可在「总览 → 最近变更」撤销。</p>
-                  <div class="field"><label>数据迁移</label><div class="muted" id="dsMigrateInfo">本机模式无需迁移。连接服务器后如本机有数据，可一键上传到服务器。</div></div>
+                  <div class="field"><span class="flabel">数据迁移</span><div class="muted" id="dsMigrateInfo">本机模式无需迁移。连接服务器后如本机有数据，可一键上传到服务器。</div></div>
                   <div class="row">
                     <button class="btn" id="dsMigrate" disabled>迁移本机数据到服务器</button>
                     <button class="btn" id="dsDocs">查看服务器部署说明</button>
@@ -398,8 +399,8 @@
               <h2>Agent 接入 <span class="hint">MCP · HTTP 工具接口</span></h2>
               <p class="sub" style="font-size:11.5px">连接服务器后可为 Agent 创建令牌（读写 / 只读），Agent 可通过 MCP（<span class="code">/mcp</span>）或 HTTP（<span class="code">/api/v1/tools</span>）管理待办与便签，所有改动可撤销。</p>
               <div class="row">
-                <input id="agName" class="input" placeholder="令牌名称，如 Claude Code">
-                <select id="agScope" class="select">
+                <input id="agName" class="input" placeholder="令牌名称，如 Claude Code" aria-label="令牌名称">
+                <select id="agScope" class="select" aria-label="令牌权限">
                   <option value="write">读写</option>
                   <option value="read">只读</option>
                 </select>
@@ -430,7 +431,7 @@
             <!-- 聊天工作台后端 -->
             <div class="panel">
               <h2>聊天工作台后端</h2>
-              <div class="field"><label>后端地址</label><input id="setLanxinUrl" value="http://127.0.0.1:8765"></div>
+              <div class="field"><label for="setLanxinUrl">后端地址</label><input id="setLanxinUrl" value="http://127.0.0.1:8765"></div>
               <div class="row">
                 <button class="btn primary" id="setSaveLanxin">保存</button>
                 <button class="btn" id="setTestLanxin">测试连接</button>
@@ -457,20 +458,20 @@
 
 <!-- AI 配置编辑弹窗 -->
 <div class="modal-mask hidden" id="aiCfgModal">
-  <div class="modal">
-    <div class="modal-head"><h3 id="aiCfgModalTitle">添加模型配置</h3><button class="x" id="aiCfgClose">×</button></div>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="aiCfgModalTitle" tabindex="-1">
+    <div class="modal-head"><h3 id="aiCfgModalTitle">添加模型配置</h3><button class="x" id="aiCfgClose" aria-label="关闭"><span data-icon="close" aria-hidden="true"></span></button></div>
     <div class="modal-body">
-      <div class="field"><label>名称（可选，默认用服务商名）</label><input id="cfgName" placeholder="例如 DeepSeek"></div>
-      <div class="field"><label>服务商</label><select id="cfgProvider"><option value="deepseek">DeepSeek</option><option value="qwen">通义千问</option><option value="openai">OpenAI</option><option value="custom">自定义</option></select></div>
-      <div class="field"><label>接口地址（Base URL）</label><input id="cfgBaseUrl" placeholder="https://api.deepseek.com"></div>
-      <div class="field"><label>API Key（编辑时留空表示沿用原密钥）</label><input id="cfgApiKey" type="password" autocomplete="off" placeholder="sk-..."></div>
-      <div class="field"><label>模型</label><input id="cfgModel" placeholder="deepseek-chat"></div>
+      <div class="field"><label for="cfgName">名称（可选，默认用服务商名）</label><input id="cfgName" placeholder="例如 DeepSeek"></div>
+      <div class="field"><label for="cfgProvider">服务商</label><select id="cfgProvider"><option value="deepseek">DeepSeek</option><option value="qwen">通义千问</option><option value="openai">OpenAI</option><option value="custom">自定义</option></select></div>
+      <div class="field"><label for="cfgBaseUrl">接口地址（Base URL）</label><input id="cfgBaseUrl" placeholder="https://api.deepseek.com"></div>
+      <div class="field"><label for="cfgApiKey">API Key（编辑时留空表示沿用原密钥）</label><input id="cfgApiKey" type="password" autocomplete="off" placeholder="sk-..."></div>
+      <div class="field"><label for="cfgModel">模型</label><input id="cfgModel" placeholder="deepseek-chat"></div>
       <div class="row tight" style="gap:10px">
-        <div class="field" style="flex:1"><label>思考程度</label><select id="cfgThinking"><option value="off">关闭（推荐）</option><option value="low">低</option><option value="high">高</option></select></div>
-        <div class="field" style="flex:1"><label>接口格式</label><select id="cfgFormat"><option value="chat">Chat Completions</option><option value="responses">Responses</option></select></div>
+        <div class="field" style="flex:1"><label for="cfgThinking">思考程度</label><select id="cfgThinking"><option value="off">关闭（推荐）</option><option value="low">低</option><option value="high">高</option></select></div>
+        <div class="field" style="flex:1"><label for="cfgFormat">接口格式</label><select id="cfgFormat"><option value="chat">Chat Completions</option><option value="responses">Responses</option></select></div>
       </div>
       <div class="row tight" style="align-items:center;gap:8px">
-        <label class="switch"><input type="checkbox" id="cfgVision"><span class="slider"></span></label>
+        <label class="switch"><input type="checkbox" id="cfgVision" aria-label="模型支持图片"><span class="slider"></span></label>
         <span class="muted">模型支持图片（预留，用于识别图片附件）</span>
       </div>
       <div class="row">
@@ -490,12 +491,12 @@
 
 <!-- 用量弹窗 -->
 <div class="modal-mask hidden" id="aiUsageModal">
-  <div class="modal">
-    <div class="modal-head"><h3>AI 调用记录 <span class="small" id="usageSummary"></span></h3><button class="x" id="aiUsageClose">×</button></div>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="aiUsageTitle" tabindex="-1">
+    <div class="modal-head"><h3 id="aiUsageTitle">AI 调用记录 <span class="small" id="usageSummary"></span></h3><button class="x" id="aiUsageClose" aria-label="关闭"><span data-icon="close" aria-hidden="true"></span></button></div>
     <div class="modal-body">
       <div class="row tight" style="margin-bottom:8px">
-        <select id="usageDays" class="select sm"><option value="7">近 7 天</option><option value="30" selected>近 30 天</option><option value="90">近 90 天</option></select>
-        <select id="usageKind" class="select sm"><option value="">全部种类</option><option value="organize">AI 整理</option><option value="test">测试</option></select>
+        <select id="usageDays" class="select sm" aria-label="统计天数"><option value="7">近 7 天</option><option value="30" selected>近 30 天</option><option value="90">近 90 天</option></select>
+        <select id="usageKind" class="select sm" aria-label="调用种类"><option value="">全部种类</option><option value="organize">AI 整理</option><option value="test">测试</option></select>
       </div>
       <div id="usageList"></div>
     </div>
@@ -503,7 +504,8 @@
   </div>
 </div>
 
-<div class="toast" id="toast"></div>
+<div class="toast" id="toast" role="status" aria-live="polite" aria-atomic="true"></div>
+<div class="sr-only" id="todoLive" role="status" aria-live="polite" aria-atomic="true"></div>
 <script src="icons.js"></script>
 <script src="store.js"></script>
 <script src="data.js"></script>
