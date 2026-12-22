@@ -78,6 +78,8 @@ cargo build --release        # 产物：target\release\aperio-kit.exe
 
 > CRATE 源已配置为 rsproxy 镜像（`aperio-kit/.cargo/config.toml`）。
 
+> 若工作区目录带 Windows 低完整性标签（Low Mandatory Level），`build.bat` 构建出的 exe 会继承该标签，进程以低完整性运行时无法注册系统托盘图标（关闭/最小化后看似“消失”）。`build.bat` 与 `启动工具箱.bat` 会在构建/启动前用 `icacls ... /setintegritylevel Medium` 修正 exe 标签；手动 `cargo build --release` 后也需执行一次该命令。
+
 ## 运行
 
 双击 `target\release\aperio-kit.exe`（或 `启动工具箱.bat`）。
